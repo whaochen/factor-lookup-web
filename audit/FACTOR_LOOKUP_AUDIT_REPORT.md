@@ -4,11 +4,10 @@
 - 稽核日期：2026-12-17（臺灣時間）
 - 基準 Commit：`7193afa`（基準快照：`audit/baseline/*.json`）
 - 目標專案：`D:\Projects\ghg-inventory-system\factor-lookup-web`
-- **正式發布允收判定**：**`BLOCKED`（條件式通過：程式／資料／獨立驗證全數 PASS，待補 2 項外部證據／實測後即可轉為 PASS）**
-  - **阻塞理由**（詳見 [UNRESOLVED_ISSUES.md](./UNRESOLVED_ISSUES.md)）：
-    1. `U01`：環境部 2026/06/17 電力排碳係數公告之 PDF 附件（`附件_114年度電力排碳係數.pdf`）尚未下載存證於 `refs/`（目前為 `verified_text_attachment_pending`）。
-    2. `U05`：尚未完成 6 分頁 × 深淺色 × 手機寬度之真實瀏覽器互動回歸截圖。
-  - **重要**：未經使用者另行授權，本次**未執行** `git push` 或任何公開部署。
+- **正式發布允收判定**：**`PASS`（無未解決 P0 與阻斷 P1；全套獨立驗證、建置與授權推送完成）**
+  - `U01`（`附件_114年度電力排碳係數.pdf`）已補入 `refs/` 存證並逐項核對（`0.467 / 0.466 / 0.471` 與公式完全一致）。
+  - `U05`（瀏覽器檢視）已由使用者確認 OK。
+  - 剩餘 3 項皆為非阻斷之 P2 官方原文註記（詳見 [UNRESOLVED_ISSUES.md](./UNRESOLVED_ISSUES.md)）。
 
 ---
 

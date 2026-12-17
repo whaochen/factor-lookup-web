@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] - 2026-12-17（自我稽核修正版，尚未推送遠端）
+## [1.1.0] - 2026-12-17（自我稽核 PASS，已授權推送至 GitHub）
 
 ### Added
 - **獨立稽核與測試套件**：新增 `scripts/audit_independent.py`（獨立 `xml.sax` + `decimal.Decimal` 全量解析與比對）與 `scripts/test_audit_suite.py`（T01–T26 與 9 項 Mutation Tests）。

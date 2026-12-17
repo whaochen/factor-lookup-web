@@ -140,6 +140,7 @@ def main() -> int:
     ods_tpl_path = REFS / "溫室氣體排放量清冊表單(範例).ods"
     img_lhv_path = REFS / "114年度熱值公告_環境部官網截圖_20260210.jpg"
     img_elec_path = REFS / "114年度電力排碳係數公告_環境部官網截圖_20260617.jpg"
+    pdf_elec_path = REFS / "附件_114年度電力排碳係數.pdf"
 
     s113 = parse_ods_sax(ods113_path)
     s604 = parse_ods_sax(ods604_path)
@@ -155,7 +156,7 @@ def main() -> int:
     file_map = {
         "C-MOENV-113": ods113_path,
         "C-MOENV-LHV-114": img_lhv_path,
-        "C-MOEA-ELEC-114": img_elec_path,
+        "C-MOEA-ELEC-114": pdf_elec_path,
         "C-MOENV-ELEC-114": img_elec_path,
         "C-MOENV-TEMPLATE": ods_tpl_path,
         "C-EPA-604": ods604_path,
@@ -357,11 +358,11 @@ def main() -> int:
     # 6. ELECTRICITY_STEAM_AUDIT.csv
     elec_rows = [
         ["114年度", "產業電力排碳係數", "0.466", "kg CO2e/kWh", "C-MOEA-ELEC-114 / C-MOENV-ELEC-114",
-         "表燈營業/低壓/高壓/特高壓；限法定應盤查登錄事業之公用售電業外購電力", "禁止再乘GWP或熱值", "verified_text_attachment_pending"],
+         "表燈營業/低壓/高壓/特高壓；限法定應盤查登錄事業之公用售電業外購電力", "禁止再乘GWP或熱值", "verified_attachment"],
         ["114年度", "整體平均電力排碳係數", "0.467", "kg CO2e/kWh", "C-MOEA-ELEC-114",
-         "電業管制機關管理依據", "不可取代法定產業值", "verified_text_attachment_pending"],
+         "電業管制機關管理依據", "不可取代法定產業值", "verified_attachment"],
         ["114年度", "民生住宅電力排碳係數", "0.471", "kg CO2e/kWh", "C-MOEA-ELEC-114",
-         "住宅（表燈非營業/包燈用戶）", "不適用企業盤查", "verified_text_attachment_pending"],
+         "住宅（表燈非營業/包燈用戶）", "不適用企業盤查", "verified_attachment"],
         ["現行", "非公用售電業電力", "依供應商最新版", "kg CO2e/kWh", "C-MOENV-113 說明R3",
          "直供/轉供/再生能源售電業", "REC不得未經檢核即判零", "rule_verified"],
         ["現行", "外購蒸汽", "依供應商最新版", "kg CO2e/t 或 GJ", "C-MOENV-113 說明R3",

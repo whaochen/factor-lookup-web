@@ -32,12 +32,14 @@ ODS_604_NAME = "溫室氣體排放係數管理表6.0.4(修).ods"
 ODS_TEMPLATE_NAME = "溫室氣體排放量清冊表單(範例).ods"
 LHV_114_IMG_NAME = "114年度熱值公告_環境部官網截圖_20260210.jpg"
 ELEC_114_IMG_NAME = "114年度電力排碳係數公告_環境部官網截圖_20260617.jpg"
+ELEC_114_PDF_NAME = "附件_114年度電力排碳係數.pdf"
 ODS_113_PATH = REFS_DIR / ODS_113_NAME
 ODS_CODES_PATH = REFS_DIR / ODS_CODES_NAME
 ODS_604_PATH = REFS_DIR / ODS_604_NAME
 ODS_TEMPLATE_PATH = REFS_DIR / ODS_TEMPLATE_NAME
 LHV_114_IMG_PATH = REFS_DIR / LHV_114_IMG_NAME
 ELEC_114_IMG_PATH = REFS_DIR / ELEC_114_IMG_NAME
+ELEC_114_PDF_PATH = REFS_DIR / ELEC_114_PDF_NAME
 
 # 附表一 註2：1 千卡 (kcal) = 4.1868 × 10^-9 兆焦耳 (TJ)
 # （原表表頭寫作 4186.8×10-9×10-3，數值同為 4.1868×10^-9）
@@ -1328,7 +1330,7 @@ def build_electricity_114(now_iso: str) -> tuple[dict[str, Any], str | None]:
     return (
         {
             "status": "verified",
-            "source_state": "verified_text_attachment_pending",
+            "source_state": "verified_attachment" if ELEC_114_PDF_PATH.exists() else "verified_text_attachment_pending",
             "extracted_at": now_iso,
             "citation_id": "C-MOENV-ELEC-114",
             "title": "盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整",
@@ -1336,10 +1338,11 @@ def build_electricity_114(now_iso: str) -> tuple[dict[str, Any], str | None]:
             "moea_published_date": "2026/06/02（民國115年6月2日）",
             "source_org": "環境部（依經濟部能源署公布）",
             "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
-            "local_file": f"refs/{ELEC_114_IMG_NAME}",
-            "sha256": sha,
+            "local_file": f"refs/{ELEC_114_PDF_NAME}" if ELEC_114_PDF_PATH.exists() else f"refs/{ELEC_114_IMG_NAME}",
+            "sha256": sha256_file(ELEC_114_PDF_PATH) if ELEC_114_PDF_PATH.exists() else sha,
+            "formula_note": "（發電業及自用發電設備設置者躉售公用售電業電量之電力排碳量 − 線損承擔之電力排碳量）÷ 公用售電業總銷售電量 = 0.467 公斤 CO2e/度（見附件 PDF 第 1 頁）。",
             "transition_note": "盤查登錄系統自115年6月17日起配合調整；若事業已於115年6月2日前完成排放量清冊及盤查報告書上傳，並已完成查驗作業者，其既有查驗結果仍屬有效，毋須因本次系統調整重新辦理查驗作業。",
-            "attachment_note": "原公告另附「附件_114年度電力排碳係數.pdf」（目前僅存證公告本文截圖，如需 PDF 原檔請另行放入 refs/）。",
+            "attachment_note": f"已存證官方 PDF 附件：{ELEC_114_PDF_NAME}（第 1 頁，SHA-256: {sha256_file(ELEC_114_PDF_PATH)[:12]}…）。" if ELEC_114_PDF_PATH.exists() else "原公告另附 PDF 附件待補。",
             "items": items,
         },
         sha,
@@ -1581,15 +1584,15 @@ def main() -> int:
         },
         {
             "citation_id": "C-MOEA-ELEC-114",
-            "title": "經濟部能源署《114年度電力排碳係數》公布新聞（0.467 整體 / 0.466 產業 / 0.471 住宅）",
+            "title": "經濟部能源署《114年度電力排碳係數》官方附件 PDF（0.467 整體 / 0.466 產業 / 0.471 住宅）",
             "publisher": "中華民國經濟部能源署",
             "version_date": "2026-06-02（民國115年6月2日）",
-            "locator": "經濟部即時新聞 news_id=122891（另附 附件_114年度電力排碳係數.pdf 待補存證）",
+            "locator": "經濟部即時新聞 news_id=122891；附件_114年度電力排碳係數.pdf（第 1 頁）",
             "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
-            "local_file": f"refs/{ELEC_114_IMG_NAME}" if sha_elec else None,
-            "sha256": sha_elec,
-            "verification_status": "verified_text_attachment_pending" if sha_elec else "pending_official_file",
-            "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布）。經濟部即時新聞（news_id=122891）。",
+            "local_file": f"refs/{ELEC_114_PDF_NAME}" if ELEC_114_PDF_PATH.exists() else (f"refs/{ELEC_114_IMG_NAME}" if sha_elec else None),
+            "sha256": sha256_file(ELEC_114_PDF_PATH) if ELEC_114_PDF_PATH.exists() else sha_elec,
+            "verification_status": "verified_local_file" if ELEC_114_PDF_PATH.exists() else "pending_official_file",
+            "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布，附件 PDF）。經濟部即時新聞（news_id=122891）。",
         },
         {
             "citation_id": "C-MOENV-ELEC-114",
@@ -1600,7 +1603,7 @@ def main() -> int:
             "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsList.aspx?Type_ID=1",
             "local_file": f"refs/{ELEC_114_IMG_NAME}" if sha_elec else None,
             "sha256": sha_elec,
-            "verification_status": "verified_text_attachment_pending" if sha_elec else "pending_official_file",
+            "verification_status": "verified_official_screenshot" if sha_elec else "pending_official_file",
             "standard_citation_zh": "環境部（2026）。盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整。事業溫室氣體排放量資訊平台。",
         },
         {

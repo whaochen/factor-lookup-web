@@ -864,7 +864,7 @@ function renderLhv114(): void {
         ? `
       <div class="table-section-head" style="border-top:2px solid var(--border); margin-top:4px;">
         <span>114 年度電力排碳係數（發布：${esc(elec.published_date ?? "")}｜能源署公布：${esc(elec.moea_published_date ?? "")}）</span>
-        <span class="badge badge-ok">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114] 本文已擷取（PDF 附件待補）</span>
+        <span class="badge badge-ok">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114] 已驗證官方 PDF 附件</span>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -1702,7 +1702,7 @@ function renderGuide(): void {
   const elecSum = document.getElementById("guide-elec-summary");
   if (elecSum && state.elec?.status === "verified") {
     elecSum.innerHTML =
-      `<strong>114 年度電力排碳係數</strong> <span class="badge badge-warn">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114]</span>：` +
+      `<strong>114 年度電力排碳係數</strong> <span class="badge badge-ok">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114]</span>：` +
       `產業 <code>0.466</code> 公斤 CO<sub>2</sub>e/度（<strong>限法定應盤查登錄事業之公用售電業外購電力適用</strong>；表燈營業／低壓／高壓／特高壓）、整體平均 <code>0.467</code>（電業管制機關管理依據）、民生住宅 <code>0.471</code>（能源署 115/6/2 公布，盤查系統 115/6/17 調整）。`;
   }
 

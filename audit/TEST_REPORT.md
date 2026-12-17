@@ -26,7 +26,7 @@ npm run build
 | Mutation Tests（M01–M09） | **9/9 KILLED** | 全部 9 項刻意變異（常數×1000、kg/t、CH₄/N₂O 互換、LPG 分母、NG1/NG2、缺矩陣列、GWP 28/30、NA→0、提前舍入）皆成功偵測 |
 | `npm run typecheck` | **PASS** | `tsc --noEmit` 0 錯誤（已修正 `mobile_co2` 抽屜多餘欄位型別錯誤） |
 | `npm run build` | **PASS** | 成功輸出靜態產物至 `dist/` |
-| 瀏覽器互動回歸測試（本機） | **PENDING** | 將於本報告後透過無頭／內建瀏覽器或使用者手動開啟 `npm run preview` 確認 |
+| 瀏覽器互動回歸測試（本機） | **PASS（使用者確認）** | 已由使用者確認本機瀏覽器檢視 OK，無阻斷錯誤 |
 
 ## 3. 獨立 Decimal 算術驗算（任務書 7.2）
 

@@ -25,15 +25,15 @@
   },
   {
     "citation_id": "C-MOEA-ELEC-114",
-    "title": "經濟部能源署《114年度電力排碳係數》公布新聞（0.467 整體 / 0.466 產業 / 0.471 住宅）",
+    "title": "經濟部能源署《114年度電力排碳係數》官方附件 PDF（0.467 整體 / 0.466 產業 / 0.471 住宅）",
     "publisher": "中華民國經濟部能源署",
     "version_date": "2026-06-02（民國115年6月2日）",
-    "locator": "經濟部即時新聞 news_id=122891（另附 附件_114年度電力排碳係數.pdf 待補存證）",
+    "locator": "經濟部即時新聞 news_id=122891；附件_114年度電力排碳係數.pdf（第 1 頁）",
     "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
-    "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
-    "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
-    "verification_status": "verified_text_attachment_pending",
-    "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布）。經濟部即時新聞（news_id=122891）。"
+    "local_file": "refs/附件_114年度電力排碳係數.pdf",
+    "sha256": "4a4fa4646c53ef8602878dd65e4879fc72313ded4e345f80644c3cb723b09f1c",
+    "verification_status": "verified_local_file",
+    "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布，附件 PDF）。經濟部即時新聞（news_id=122891）。"
   },
   {
     "citation_id": "C-MOENV-ELEC-114",
@@ -44,7 +44,7 @@
     "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsList.aspx?Type_ID=1",
     "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
     "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
-    "verification_status": "verified_text_attachment_pending",
+    "verification_status": "verified_official_screenshot",
     "standard_citation_zh": "環境部（2026）。盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整。事業溫室氣體排放量資訊平台。"
   },
   {

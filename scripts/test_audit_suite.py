@@ -165,7 +165,7 @@ def main() -> int:
         "T21",
         "114 年熱值官方檔尚未匯入" not in INDEX_HTML
         and lhv114.get("source_state") == "verified_text_no_attachment"
-        and elec114.get("source_state") == "verified_text_attachment_pending",
+        and elec114.get("source_state") == "verified_attachment",
         "4-state model applied; static contradictory HTML removed",
     )
 
