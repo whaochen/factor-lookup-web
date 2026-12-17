@@ -1551,8 +1551,22 @@ function initTheme(): void {
   });
 }
 
+function syncHeaderHeight(): void {
+  const hdr = document.getElementById("site-header");
+  if (!hdr) return;
+  const update = (): void => {
+    document.documentElement.style.setProperty("--header-h", `${Math.ceil(hdr.getBoundingClientRect().height)}px`);
+  };
+  update();
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(update).observe(hdr);
+  }
+  window.addEventListener("resize", update);
+}
+
 async function boot(): Promise<void> {
   initTheme();
+  syncHeaderHeight();
 
   // 主分頁切換
   document.querySelectorAll<HTMLButtonElement>(".tab-btn").forEach((b) => {
