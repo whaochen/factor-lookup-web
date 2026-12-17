@@ -20,20 +20,44 @@
     "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
     "local_file": "refs/114年度熱值公告_環境部官網截圖_20260210.jpg",
     "sha256": "aba65e97853990bf88396dd9e92f790eccb5bfcabe1f5e6dafab0890b248d385",
-    "verification_status": "verified_official_screenshot",
+    "verification_status": "verified_text_no_attachment",
     "standard_citation_zh": "環境部氣候變遷署（2026）。114年度車用汽油、柴油、液化石油氣及天然氣之熱值（2026年2月10日發布）。事業溫室氣體排放量資訊平台（Record_ID=3268）。"
+  },
+  {
+    "citation_id": "C-MOEA-ELEC-114",
+    "title": "經濟部能源署《114年度電力排碳係數》公布新聞（0.467 整體 / 0.466 產業 / 0.471 住宅）",
+    "publisher": "中華民國經濟部能源署",
+    "version_date": "2026-06-02（民國115年6月2日）",
+    "locator": "經濟部即時新聞 news_id=122891（另附 附件_114年度電力排碳係數.pdf 待補存證）",
+    "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+    "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
+    "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
+    "verification_status": "verified_text_attachment_pending",
+    "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布）。經濟部即時新聞（news_id=122891）。"
   },
   {
     "citation_id": "C-MOENV-ELEC-114",
     "title": "環境部《盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整》",
-    "publisher": "中華民國環境部／經濟部能源署",
-    "version_date": "2026-06-17（經濟部能源署 2026-06-02 公布）",
-    "locator": "環境部公告截圖（含經濟部新聞連結 news_id=122891；原公告另附 PDF）",
-    "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+    "publisher": "中華民國環境部",
+    "version_date": "2026-06-17（民國115年6月17日）",
+    "locator": "環境部公告本文截圖（盤查系統調整與115/6/2前已完成查驗過渡條款）",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsList.aspx?Type_ID=1",
     "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
     "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
-    "verification_status": "verified_official_screenshot",
-    "standard_citation_zh": "環境部、經濟部能源署（2026）。114年度電力排碳係數（經濟部能源署115年6月2日公布；環境部盤查登錄系統115年6月17日調整）。"
+    "verification_status": "verified_text_attachment_pending",
+    "standard_citation_zh": "環境部（2026）。盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整。事業溫室氣體排放量資訊平台。"
+  },
+  {
+    "citation_id": "C-MOENV-TEMPLATE",
+    "title": "環境部《溫室氣體排放量清冊表單(範例)》",
+    "publisher": "中華民國環境部",
+    "version_date": "範例版（詳見本地檔）",
+    "locator": "表單填寫說明與公式（活動數據小數4位、單位排放係數小數10位、排放量公噸小數4位）",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/Downloads/FileDownloads.aspx?Type_ID=2",
+    "local_file": "refs/溫室氣體排放量清冊表單(範例).ods",
+    "sha256": "5fd54c596bca2b5b533fe96f57078b9c1204dd0588fee258f6bcb494a6028e8c",
+    "verification_status": "verified_local_file",
+    "standard_citation_zh": "環境部。溫室氣體排放量清冊表單(範例)。事業溫室氣體排放量資訊平台。"
   },
   {
     "citation_id": "C-EPA-604",

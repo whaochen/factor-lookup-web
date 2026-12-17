@@ -1,0 +1,9 @@
+﻿source_id,emission_form,name_113,mapped_lhv_id,mapped_lhv_desc,risk_or_note,ui_policy,status
+stat-r11,固定源,液化天然氣 / Natural Gas Liquids (NGLs),lhv604-r25,"天然氣凝結油 (10,564 kcal/M3)",中英文差異警示(NGL≠LNG)；6.0.4單位M3疑義,NO_AUTO_SELECT,PASS
+mob-co2-r15,移動源,液化天然氣 / Liquefied Natural Gas (LNG),lhv604-r61,"液化天然氣 (9,000 kcal/M3)",與固定源NGLs隔離,NO_AUTO_SELECT,PASS
+stat-r13,固定源,航空汽油 / Aviation Gasoline,lhv604-r21,"航空汽油 (7,500 kcal/L)",6.0.4 R21 單獨配對,NO_AUTO_SELECT,PASS
+stat-r14,固定源,航空燃油-汽油型 / Jet Gasoline,NONE,不自動配對（6.0.4 R21 並列）,F08 修正：取消自動配對,BLOCKED_AUTO,PASS
+stat-r20,固定源,液化石油氣 / LPG,lhv114-lpg-l / lhv114-lpg-kg,"5,993 kcal/L 或 10,972 kcal/kg",雙分母(L/kg)禁止自動選擇,REQUIRE_EXPLICIT_SELECT,PASS
+stat-r46,固定源,天然氣 / Natural Gas,lhv114-ng1 / lhv114-ng2,"NG1 8,067 / NG2 8,728 kcal/m³",雙分支禁止自動選擇,REQUIRE_EXPLICIT_SELECT,PASS
+stat-r50,固定源,泥煤 / Peat,lhv604-r17,"泥煤 (2,333 kcal/kg)",is_biogenic=False（依IPCC非生質）,NO_AUTO_SELECT,PASS
+stat-r55,固定源,生質汽油 / Biogasoline,NONE,無,is_biogenic=True（CO2單獨揭露）,MANUAL_ONLY,PASS

@@ -60,7 +60,7 @@
           <div class="atlas-node"><span class="atlas-tag">附表一</span><span class="atlas-num">68</span><span class="atlas-lbl">固定/移動</span></div>
           <div class="atlas-node atlas-node-gold"><span class="atlas-tag">附表二</span><span class="atlas-num">226</span><span class="atlas-lbl">製程/矩陣</span></div>
           <div class="atlas-node"><span class="atlas-tag">附表三</span><span class="atlas-num">53</span><span class="atlas-lbl">逸散排放</span></div>
-          <div class="atlas-node"><span class="atlas-tag">附表四</span><span class="atlas-num">70</span><span class="atlas-lbl">GWP 連結</span></div>
+          <div class="atlas-node"><span class="atlas-tag">附表四</span><span class="atlas-num" id="atlas-gwp-num">66</span><span class="atlas-lbl">GWP 連結</span></div>
         </div>
         <div class="atlas-foot">環部授氣字第1139101231號 · 點擊檢視法源</div>
       </a>
@@ -98,11 +98,7 @@
         <span class="legend-hint">點擊任意資料列可展開詳情抽屜（含原始列號與 IPCC 註腳）。</span>
       </div>
 
-      <div id="lhv-missing-banner" class="alert-banner alert-warn" hidden>
-        <strong>114 年熱值官方檔尚未匯入：</strong>
-        <span id="lhv-missing-text"></span>
-        <a href="https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268" target="_blank" rel="noopener noreferrer">前往環境部公告頁（Record_ID=3268）↗</a>
-      </div>
+      <div id="lhv-missing-banner" class="alert-banner alert-warn" hidden></div>
 
       <div id="lookup-content" class="content-card">
         <p class="loading-text">正在載入 113 年公告排放係數資料…</p>
@@ -111,7 +107,7 @@
       <div class="gwp-link-card" id="gwp-link-card">
         <div>
           <strong>附表四：溫暖化潛勢（GWP，AR5 Table 8.A.1）</strong>
-          <span class="muted"> — 原表共收錄 <span id="gwp-count">70</span> 種溫室氣體。本工具箱不重複維護多版本 GWP，請前往獨立 GWP 工具箱查詢 AR4／AR5／AR6 完整對照。</span>
+          <span class="muted"> — 原表共收錄 <span id="gwp-count">66</span> 筆有效資料列<span id="gwp-breakdown">（含甲烷／石化甲烷 2 列及 16 列 &lt;1 定性）</span>。本工具箱不重複維護多版本 GWP，請前往獨立 GWP 工具箱查詢 AR4／AR5／AR6 完整對照。</span>
         </div>
         <span id="gwp-link-action" class="badge badge-neutral">獨立 GWP 工具箱（請於部署時設定 data-gwp-toolbox-url）</span>
       </div>
@@ -144,12 +140,13 @@
           </div>
           <div class="formula-block">
             <div class="formula-title">熱值單位換算 <span class="badge badge-cite">[C-MOENV-113 附表一 註2]</span></div>
-            <div class="formula-code">1 千卡 (kcal) = 4.1868 × 10<sup>-9</sup> 兆焦耳 (TJ)</div>
-            <p class="formula-note">原表 <code>附表一</code> R6 灰色欄表頭原文寫作 <code>排放係數×4186.8×10<sup>-9</sup>×10<sup>-3</sup></code>（數值同為 <code>4.1868×10<sup>-9</sup></code>）。本系統嚴格以 <code>4.1868×10<sup>-9</sup></code> 計算，例如車用汽油 <code>69,300 × 4.1868×10<sup>-9</sup> = 2.9014524×10<sup>-4</sup> kg/kcal</code>（對齊原表顯示 <code>2.90E-04</code>）。</p>
+            <div class="formula-code">1 千卡 (kcal) = 4.1868 × 10<sup>-9</sup> TJ（terajoule，10<sup>12</sup> J）</div>
+            <p class="formula-note"><strong>單位辨識：</strong>依 SI 國際單位制，<code>TJ</code> 為 terajoule（10<sup>12</sup> J，臺灣慣稱兆焦耳），<strong>非</strong> <code>MJ</code>（megajoule，10<sup>6</sup> J）；切勿將常數錯套於 MJ。原表 <code>附表一</code> R6 灰色欄表頭寫作 <code>排放係數×4186.8×10<sup>-9</sup>×10<sup>-3</sup></code>（數值同為 <code>4.1868×10<sup>-9</sup></code>），例如車用汽油 <code>69,300 × 4.1868×10<sup>-9</sup> = 2.9014524×10<sup>-4</sup> kg/kcal</code>（對齊原表顯示 <code>2.90E-04</code>）。</p>
           </div>
           <div class="formula-block">
-            <div class="formula-title">非能源產品使用（潤滑劑、石蠟） <span class="badge badge-cite">[C-MOENV-113 附表二_非能源產品]</span></div>
-            <div class="formula-code">CO<sub>2</sub> 排放係數 (公噸/TJ) = 20 (ton C/TJ) × ODU (預設 0.2) × 44/12</div>
+            <div class="formula-title">非能源產品使用（僅限潤滑劑、石蠟） <span class="badge badge-cite">[C-MOENV-113 附表二_非能源產品 R3、R7]</span></div>
+            <div class="formula-code">CO<sub>2</sub> 排放係數 (公噸/TJ) = 20 (ton C/TJ) × ODU (預設 0.2) × 44/12 ≈ 14.6666666667</div>
+            <p class="formula-note">此公式僅適用於原表 R3 潤滑劑使用與 R7 石蠟使用（兩者原表皆載明 20 ton C/TJ 與 ODU 預設 0.2），不可概套至所有非能源產品（如瀝青或溶劑）。</p>
           </div>
           <div class="formula-block">
             <div class="formula-title">生活廢水甲烷排放係數 <span class="badge badge-cite">[C-MOENV-113 附表三 R2、R8–R9]</span></div>
@@ -161,12 +158,15 @@
         <article class="card">
           <h2>3. 《113 年係數》×《114 年熱值》配對注意事項</h2>
           <ul class="bullet-list">
-            <li><strong>兩份獨立文件：</strong>「排放係數公告版次（113 年 2 月 5 日）」與「熱值公告年度（114 年度）」分屬不同官方文件；填報盤查清冊與接受第三方查驗時，必須<strong>同時記錄</strong>兩份 <code>citation_id</code>（<code>[C-MOENV-113]</code> 與 <code>[C-MOENV-LHV-114]</code>）。</li>
+            <li><strong>多份獨立文件引用原則：</strong><strong>僅在實際採「113 年公告係數 × 114 年度公告熱值」之熱值衍生情境下</strong>，才須同時記錄 <code>[C-MOENV-113]</code> 與 <code>[C-MOENV-LHV-114]</code>；若採直接係數（如電力、製程）、6.0.4 舊版熱值（<code>[C-EPA-604]</code>）、其他年度熱值或供應商實測／商品標示熱值，應依實際採用來源登錄。</li>
+            <li><strong>適用制度區分：</strong>臺灣法定盤查登錄、ISO 14064-1 自願盤查、ISO 14067 產品碳足跡與國家清冊各有規範；本表收錄之環境部公告係數與 IPCC 國家清冊預設值不自動適用所有制度。</li>
+            <li><strong>IPCC 2006 與 2019 Refinement 關係：</strong><code>2019 Refinement to the 2006 IPCC Guidelines</code> 為針對 2006 指南之增修版，並非全面取代 2006 指南。另原表 <code>說明</code> R9（非金屬礦物製品）亦列示 2019 化學工業章，本工具忠實保留原表文字並另列稽核註記。</li>
+            <li><strong>甲烷（CH<sub>4</sub>）GWP 適用條件（114 年度起）：</strong>依環境部 114 年度盤查登錄系統調整規則，<strong>燃料燃燒（固定／移動）採 28</strong>，<strong>化石燃料相關製程或逸散排放源採石化甲烷 30</strong>；不可僅憑燃料是否為化石而將燃燒排氣套用 30。</li>
             <li><strong>區分原值與換算值：</strong>原表<strong>黃色欄位</strong>為官方公告原值（<code>kg/TJ</code>）；<strong>灰色欄位</strong>為單位換算結果（<code>kg/kcal</code>）。本介面以黃／灰底色與標籤明確區隔，避免混淆。</li>
-            <li><strong>四捨五入精度規範（全站統一）：</strong>
+            <li><strong>四捨五入精度規範（依 <code>[C-MOENV-TEMPLATE]</code> 清冊表單範例）：</strong>
               <strong>活動數據</strong>取至小數點後 <code>4</code> 位；
-              <strong>排放係數（單位換算與試算係數）</strong>取至小數點後 <code>10</code> 位；
-              <strong>排放量</strong>取至小數點後 <code>4</code> 位（公式：<code>ROUND(活動數據, 4) × ROUND(係數, 10) → ROUND(排放量, 4)</code>）。
+              <strong>單位排放係數</strong>（<code>kg/L</code>、<code>kg/m<sup>3</sup></code> 等）以內部完整精度自 <code>kg/TJ × 4.1868×10<sup>-9</sup> × LHV</code> 算出後取至小數點後 <code>10</code> 位（不以已舍入之 10 位 <code>kg/kcal</code> 反向計算）；
+              <strong>排放量（公噸／年）</strong>取至小數點後 <code>4</code> 位。試算器另提供「全精度末端舍入」模式供差異比對。
             </li>
             <li><strong>零捏造原則：</strong>若某燃料未收錄於 114 年熱值公告（或尚未匯入官方原始檔），系統一律顯示「來源未收錄 / 需手動核對」，試算器僅允許以「使用者自訂輸入」模式代入。</li>
           </ul>
@@ -215,7 +215,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>環境部溫室氣體排放係數與熱值查詢工具箱 · 純靜態前端、零後端、零留存</span>
+      <span>環境部溫室氣體排放係數與熱值查詢工具箱 · 純靜態前端（不傳送查詢或試算輸入至後端；<code>localStorage</code> 僅存深淺色偏好 <code>ef-theme</code>；外部僅載入 <code>hao-element-matrix</code> 回航徽章）</span>
       <span id="footer-meta">資料來源：[C-MOENV-113] 環部授氣字第1139101231號</span>
     </div>
   </footer>

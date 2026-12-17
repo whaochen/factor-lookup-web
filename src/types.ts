@@ -33,10 +33,14 @@ export interface NoticeData {
 
 export interface StationaryItem {
   id: string;
+  canonical_fuel_id?: string;
   group_zh: string;
   group_en: string;
   name_zh: string;
   name_en: string;
+  is_biogenic?: boolean;
+  naming_warning?: string | null;
+  value_type?: string;
   co2_kg_tj: number;
   ch4_kg_tj: number | null;
   n2o_kg_tj: number | null;
@@ -193,6 +197,12 @@ export interface Factors113Data {
     sheet: string;
     title: string;
     species_count: number;
+    distinct_formulas?: number;
+    group_headers?: number;
+    ch4_rows?: number;
+    qualitative_lt1_count?: number;
+    footnotes_count?: number;
+    row_range?: string;
     ipcc_source: string;
     note: string;
     citation_id: string;
@@ -216,6 +226,7 @@ export interface Lhv114Item {
 
 export interface Lhv114Data {
   status: "missing_official_file" | "pending_parser" | "verified";
+  source_state?: "verified_attachment" | "verified_text_no_attachment" | "pending_verification" | "missing_source";
   extracted_at: string;
   citation_id: string;
   official_url: string;
@@ -243,6 +254,7 @@ export interface Electricity114Item {
 
 export interface Electricity114Data {
   status: "missing_official_file" | "verified";
+  source_state?: "verified_attachment" | "verified_text_attachment_pending" | "missing_source";
   extracted_at?: string;
   citation_id?: string;
   title?: string;
@@ -267,6 +279,7 @@ export interface Lhv604Item {
   value: number;
   unit: string;
   unit_raw: string;
+  unit_anomaly_note?: string | null;
   source_note_ref: string;
   updated_year: string;
   is_legacy: boolean;

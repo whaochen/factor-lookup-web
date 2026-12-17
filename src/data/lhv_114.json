@@ -1,6 +1,7 @@
 {
   "status": "verified",
-  "extracted_at": "2026-12-17T21:02:26+08:00",
+  "source_state": "verified_text_no_attachment",
+  "extracted_at": "2026-12-17T23:40:55+08:00",
   "citation_id": "C-MOENV-LHV-114",
   "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
   "local_file": "refs/114年度熱值公告_環境部官網截圖_20260210.jpg",

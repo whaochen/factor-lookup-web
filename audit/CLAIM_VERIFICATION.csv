@@ -1,0 +1,12 @@
+﻿claim_id,finding_ref,claim_summary,evidence_locator,status
+C01,F01,1 kcal = 4.1868×10^-9 TJ (10^12 J，非 MJ),C-MOENV-113 附表一 註2 / SI,VERIFIED_FIXED
+C02,F02,"固定燃燒 R11 中文「液化天然氣」實為 NGLs (64,200 kg/TJ)",C-MOENV-113 附表一_固定燃燒 R11,VERIFIED_WITH_WARNING
+C03,F03,114 熱值官方本文已擷取（無附件），移除靜態矛盾警語,C-MOENV-LHV-114 (Record_ID=3268),VERIFIED_FIXED
+C04,F04,附表四有效資料列 66 筆（原硬編碼 70 已修正）,C-MOENV-113 附表四 R3–R70,VERIFIED_FIXED
+C05,F05,試算器新增三氣體 GWP 合計與生質 CO2 單獨揭露,C-MOENV-113 附表四 R3–R6,VERIFIED_FIXED
+C06,F06,活動數據4位/單位係數10位/排放量公噸4位引自官方清冊範例,C-MOENV-TEMPLATE,VERIFIED_FIXED
+C07,F07,潤滑劑與石蠟原表皆載明 20 ton C/TJ × ODU(0.2) × 44/12,C-MOENV-113 附表二_非能源 R3、R7,VERIFIED_SCOPED
+C08,F08,6.0.4 航空汽油不自動配對 Jet Gasoline；舊版不自動預設,C-EPA-604 R21,VERIFIED_FIXED
+C09,F09,114 產業電力 0.466 限法定應盤查登錄事業之公用售電業,C-MOEA-ELEC-114 / C-MOENV-ELEC-114,VERIFIED_SCOPED
+C10,F10,雙 citation 規範限於 113 係數 × 114 熱值衍生情境,C-MOENV-113 / C-MOENV-LHV-114,VERIFIED_SCOPED
+C11,S2.1,2019 Refinement 為 2006 增修版非全面取代；保留說明 R9 原文,C-MOENV-113 說明 R9,VERIFIED_NOTED

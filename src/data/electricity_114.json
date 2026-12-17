@@ -1,6 +1,7 @@
 {
   "status": "verified",
-  "extracted_at": "2026-12-17T21:02:26+08:00",
+  "source_state": "verified_text_attachment_pending",
+  "extracted_at": "2026-12-17T23:40:55+08:00",
   "citation_id": "C-MOENV-ELEC-114",
   "title": "盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整",
   "published_date": "2026/06/17",
@@ -14,10 +15,10 @@
   "items": [
     {
       "id": "elec114-industry",
-      "category": "產業電力排碳係數（企業盤查適用）",
+      "category": "產業電力排碳係數",
       "value": 0.466,
       "unit": "公斤 CO2e/度",
-      "applicable_to": "表燈營業、低壓電力、高壓電力、特高壓電力用戶；本部公告「事業應盤查登錄及查驗溫室氣體排放量排放源」或「事業應盤查登錄溫室氣體排放量排放源」適用。",
+      "applicable_to": "表燈營業、低壓電力、高壓電力、特高壓電力用戶；限環境部公告「事業應盤查登錄及查驗溫室氣體排放量排放源」或「事業應盤查登錄溫室氣體排放量排放源」之公用售電業外購電力適用（非所有企業或非公用售電業電源一律適用）。",
       "is_primary_for_inventory": true,
       "source_sheet": "官網公告截圖（114年度電力排碳係數公告_環境部官網截圖_20260617.jpg）",
       "source_row": 1,

@@ -29,10 +29,14 @@ const state: {
   showMatrices: boolean;
   calcSource: "stationary" | "mobile_co2" | "mobile_nonco2";
   calcItemId: string;
-  calcLhvMode: string; // "auto" | "manual" | Lhv114Item.id
+  calcLhvMode: string; // "auto" | "__unselected__" | "manual" | Lhv114Item.id | Lhv604Item.id
   calcCustomLhv: string;
+  calcCustomSource: string;
+  calcCustomYear: string;
   calcUnit: string;
   calcActivity: string;
+  calcGwpMode: "ar5_moenv_28" | "ar5_moenv_30" | "none";
+  calcRoundMode: "template" | "full_end";
 } = {
   factors: null,
   citations: [],
@@ -49,8 +53,12 @@ const state: {
   calcItemId: "",
   calcLhvMode: "auto",
   calcCustomLhv: "",
+  calcCustomSource: "",
+  calcCustomYear: "",
   calcUnit: "kcal/L",
   calcActivity: "",
+  calcGwpMode: "ar5_moenv_28",
+  calcRoundMode: "template",
 };
 
 const PROC_SUBS = [
@@ -71,15 +79,84 @@ const FUG_SUBS = [
   { id: "solid_waste_bio", label: "固體廢棄物生物處理" },
 ];
 
-const LHV_UNIT_META: Record<string, { toTJ: number; outDenom: string; label: string; kind: "kcal" | "mj" | "tj" }> = {
-  "kcal/L": { toTJ: 4.1868e-9, outDenom: "L", label: "kcal/L（每公升）", kind: "kcal" },
-  "kcal/m³": { toTJ: 4.1868e-9, outDenom: "m³", label: "kcal/m³（每立方公尺）", kind: "kcal" },
-  "kcal/kg": { toTJ: 4.1868e-9, outDenom: "kg", label: "kcal/kg（每公斤）", kind: "kcal" },
-  "MJ/L": { toTJ: 1e-6, outDenom: "L", label: "MJ/L（每公升）", kind: "mj" },
-  "MJ/m³": { toTJ: 1e-6, outDenom: "m³", label: "MJ/m³（每立方公尺）", kind: "mj" },
-  "MJ/kg": { toTJ: 1e-6, outDenom: "kg", label: "MJ/kg（每公斤）", kind: "mj" },
-  "TJ/公噸": { toTJ: 1, outDenom: "公噸", label: "TJ/公噸", kind: "tj" },
+const LHV_UNIT_META: Record<string, { toTJ: string; outDenom: string; label: string; kind: "kcal" | "mj" | "tj" }> = {
+  "kcal/L": { toTJ: "0.0000000041868", outDenom: "L", label: "kcal/L（每公升）", kind: "kcal" },
+  "kcal/m³": { toTJ: "0.0000000041868", outDenom: "m³", label: "kcal/m³（每立方公尺）", kind: "kcal" },
+  "kcal/kg": { toTJ: "0.0000000041868", outDenom: "kg", label: "kcal/kg（每公斤）", kind: "kcal" },
+  "MJ/L": { toTJ: "0.000001", outDenom: "L", label: "MJ/L（每公升）", kind: "mj" },
+  "MJ/m³": { toTJ: "0.000001", outDenom: "m³", label: "MJ/m³（每立方公尺）", kind: "mj" },
+  "MJ/kg": { toTJ: "0.000001", outDenom: "kg", label: "MJ/kg（每公斤）", kind: "mj" },
+  "TJ/公噸": { toTJ: "1", outDenom: "公噸", label: "TJ/公噸", kind: "tj" },
 };
+
+/** 精確十進位表示（使用 BigInt，避免 IEEE-754 浮點誤差） */
+interface Dec {
+  n: bigint; // numerator = value * 10^s
+  s: number; // scale >= 0
+}
+
+function toDec(input: number | string): Dec | null {
+  const raw = String(input).trim().replace(/,/g, "");
+  if (!raw || raw === "NaN" || raw === "Infinity" || raw === "-Infinity") return null;
+  const m = raw.match(/^([+-]?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/);
+  if (!m) return null;
+  const neg = m[1] === "-";
+  const intPart = m[2];
+  const fracPart = m[3] ?? "";
+  const exp = m[4] ? Number(m[4]) : 0;
+  if (!Number.isFinite(exp) || Math.abs(exp) > 100) return null;
+  let digits = (intPart + fracPart).replace(/^0+/, "") || "0";
+  let scale = fracPart.length - exp;
+  if (scale < 0) {
+    digits += "0".repeat(-scale);
+    scale = 0;
+  }
+  const n = BigInt(digits) * (neg && digits !== "0" ? -1n : 1n);
+  return { n, s: scale };
+}
+
+function decMul(a: Dec, b: Dec): Dec {
+  return { n: a.n * b.n, s: a.s + b.s };
+}
+
+function decAdd(a: Dec, b: Dec): Dec {
+  if (a.s === b.s) return { n: a.n + b.n, s: a.s };
+  if (a.s > b.s) return { n: a.n + b.n * 10n ** BigInt(a.s - b.s), s: a.s };
+  return { n: a.n * 10n ** BigInt(b.s - a.s) + b.n, s: b.s };
+}
+
+function decSub(a: Dec, b: Dec): Dec {
+  return decAdd(a, { n: -b.n, s: b.s });
+}
+
+function decDivPow10(a: Dec, p: number): Dec {
+  return { n: a.n, s: a.s + p };
+}
+
+/** 標準四捨五入（ROUND_HALF_UP，對齊試算表 ROUND 函式） */
+function decRound(a: Dec, places: number): Dec {
+  if (places >= a.s) {
+    return { n: a.n * 10n ** BigInt(places - a.s), s: places };
+  }
+  const drop = a.s - places;
+  const div = 10n ** BigInt(drop);
+  const neg = a.n < 0n;
+  const absN = neg ? -a.n : a.n;
+  const q = absN / div;
+  const r = absN % div;
+  const rounded = r * 2n >= div ? q + 1n : q;
+  return { n: neg && rounded !== 0n ? -rounded : rounded, s: places };
+}
+
+function decFmt(a: Dec, places: number): string {
+  const r = decRound(a, places);
+  const neg = r.n < 0n;
+  const absStr = (neg ? -r.n : r.n).toString().padStart(places + 1, "0");
+  if (places === 0) return (neg ? "-" : "") + absStr;
+  const intP = absStr.slice(0, absStr.length - places);
+  const fracP = absStr.slice(absStr.length - places);
+  return `${neg ? "-" : ""}${intP}.${fracP}`;
+}
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -177,22 +254,11 @@ function fmtNum(v: number | null | undefined, digits?: number): string {
   return v.toLocaleString("en-US", { maximumFractionDigits: 10 });
 }
 
-/** 標準四捨五入（避免二進位浮點誤差，如 1.005） */
-function roundFixed(v: number, decimals: number): number {
-  const factor = 10 ** decimals;
-  return Math.round((v + Number.EPSILON * Math.sign(v)) * factor) / factor;
-}
-
-/** 活動數據／排放量：小數點後 4 位 */
-function fmt4(v: number | null | undefined): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "NA";
-  return roundFixed(v, 4).toFixed(4);
-}
-
 /** 排放係數（換算／計算值）：小數點後 10 位 */
 function fmt10(v: number | null | undefined): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "NA";
-  return roundFixed(v, 10).toFixed(10);
+  if (v === null || v === undefined || !Number.isFinite(v)) return "NA";
+  const d = toDec(v);
+  return d ? decFmt(d, 10) : "NA";
 }
 
 let toastTimer: number | undefined;
@@ -338,8 +404,10 @@ function lhvBadgeHtml(fuelZh: string, form: "固定源" | "移動源"): string {
     if (hits604.length <= 2) {
       for (const h of hits604) {
         const sub = hits604.length > 1 || h.fuel_zh !== fuelZh ? `${h.fuel_zh} ` : "";
+        const warnMark = h.unit_anomaly_note ? " ⚠️" : "";
+        const tip = `非最新熱值！6.0.4版(108年6月) ${h.source_note_ref} [${h.citation_id} R${h.source_row}]${h.unit_anomaly_note ? "｜" + h.unit_anomaly_note : ""}`;
         parts.push(
-          `<span class="badge badge-legacy" style="margin:1px 0;" title="非最新熱值！6.0.4版(108年6月) ${esc(h.source_note_ref)} [${esc(h.citation_id)} R${h.source_row}]">6.0.4舊版(非最新)：${esc(sub)}${fmtNum(h.value)} ${chem(h.unit)}</span>`
+          `<span class="badge badge-legacy" style="margin:1px 0;" title="${esc(tip)}">6.0.4舊版(非最新)：${esc(sub)}${fmtNum(h.value)} ${chem(h.unit)}${warnMark}</span>`
         );
       }
     } else {
@@ -374,9 +442,9 @@ function renderStationary(): void {
     </div>
     <div class="formula-banner">
       <span><strong>計算公式：</strong></span>
-      <span>① 單位熱值換算：<code>kg/kcal = 原值(kg/TJ) × 4.1868×10<sup>-9</sup></code>（註2：1 kcal = 4.1868×10<sup>-9</sup> TJ）</span>
-      <span>② 單位排放係數：<code>kg/單位 = 原值(kg/kcal) × 低位熱值(kcal/單位)</code></span>
-      <span>③ 排放量：<code>活動數據(小數4位) × 係數(小數10位) → 排放量(小數4位)</code></span>
+      <span>① 單位熱值換算：<code>kg/kcal = 原值(kg/TJ) × 4.1868×10<sup>-9</sup></code>（1 kcal = 4.1868×10<sup>-9</sup> TJ，其中 TJ = 10<sup>12</sup> J，<strong>非 MJ</strong>）</span>
+      <span>② 單位排放係數：<code>kg/單位 = 原值(kg/TJ) × 4.1868×10<sup>-9</sup> × 低位熱值(kcal/單位)</code>（全精度計算後取 10 位）</span>
+      <span>③ 排放量：<code>活動數據(4位) × 單位係數(10位) → 排放量(公噸，4位)</code></span>
     </div>
     <div class="table-wrap">
       <table class="data-table">
@@ -397,7 +465,11 @@ function renderStationary(): void {
               (r) => `
             <tr class="clickable" data-open-kind="stationary" data-open-id="${esc(r.id)}">
               <td>
-                <div>${r.group_zh ? `<span class="group-tag">${esc(r.group_zh)}</span>` : ""}<strong>${chem(r.name_zh)}</strong></div>
+                <div>
+                  ${r.group_zh ? `<span class="group-tag">${esc(r.group_zh)}</span>` : ""}<strong>${chem(r.name_zh)}</strong>
+                  ${r.is_biogenic ? `<span class="badge badge-neutral" style="margin-left:4px;" title="生質燃料：CO2 依制度單獨揭露，CH4/N2O 計入排放量">生質</span>` : ""}
+                  ${r.naming_warning ? `<span class="badge badge-warn" style="margin-left:4px;" title="${esc(r.naming_warning)}">⚠️ NGL≠LNG</span>` : ""}
+                </div>
                 <div class="td-en">${chem(r.name_en)}</div>
               </td>
               <td class="td-official">${fmtNum(r.co2_kg_tj)}</td>
@@ -744,7 +816,7 @@ function renderLhv114(): void {
   container.innerHTML = `
     <div class="table-section-head">
       <span>${esc(lhv.title ?? "114 年度公告燃料熱值")}（發布日期：${esc(lhv.published_date ?? "—")}｜${esc(lhv.source_org ?? "環境部")}）</span>
-      <span class="badge badge-ok">[C-MOENV-LHV-114] 已存證截圖</span>
+      <span class="badge badge-ok">[C-MOENV-LHV-114] 官方本文已擷取（無附件）</span>
     </div>
     <div style="padding:10px 14px; font-size:0.84rem; color:var(--text-muted); border-bottom:1px solid var(--border);">
       ${esc(lhv.preamble ?? "")}
@@ -792,7 +864,7 @@ function renderLhv114(): void {
         ? `
       <div class="table-section-head" style="border-top:2px solid var(--border); margin-top:4px;">
         <span>114 年度電力排碳係數（發布：${esc(elec.published_date ?? "")}｜能源署公布：${esc(elec.moea_published_date ?? "")}）</span>
-        <span class="badge badge-ok">[C-MOENV-ELEC-114] 已存證截圖</span>
+        <span class="badge badge-ok">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114] 本文已擷取（PDF 附件待補）</span>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -812,7 +884,7 @@ function renderLhv114(): void {
               <tr>
                 <td>
                   <strong>${esc(e.category)}</strong>
-                  ${e.is_primary_for_inventory ? `<div><span class="badge badge-ok">企業盤查登錄適用</span></div>` : ""}
+                  ${e.is_primary_for_inventory ? `<div><span class="badge badge-ok">法定應盤查登錄事業適用（公用售電業）</span></div>` : ""}
                 </td>
                 <td class="td-official">${e.value.toFixed(3)}</td>
                 <td>${chem(e.unit)}</td>
@@ -826,7 +898,8 @@ function renderLhv114(): void {
       </div>
       <div style="padding:10px 14px; font-size:0.78rem; color:var(--text-muted); border-top:1px solid var(--border);">
         <div><strong>過渡期說明：</strong>${esc(elec.transition_note ?? "")}</div>
-        <div style="margin-top:4px;">${esc(elec.attachment_note ?? "")}｜<a href="${esc(elec.official_url ?? "#")}" target="_blank" rel="noopener noreferrer">經濟部新聞連結 ↗</a></div>
+        <div style="margin-top:4px;"><strong>適用提醒：</strong>電力係數已是 CO<sub>2</sub>e/度，直接乘以用電度數（kWh），<strong>禁止再乘 GWP 或熱值</strong>。非公用售電業電力與蒸汽應採供應商最新係數；再生能源憑證（REC）不得未經制度檢核即自動判為零排放。</div>
+        <div style="margin-top:4px;">${esc(elec.attachment_note ?? "")}｜<a href="${esc(elec.official_url ?? "#")}" target="_blank" rel="noopener noreferrer">經濟部新聞連結（news_id=122891）↗</a></div>
       </div>`
         : ""
     }
@@ -920,11 +993,12 @@ function renderCalculator(): void {
   const matched604 = currentItem ? findMatchingLhv604(currentItem.name_zh, calcForm) : [];
   const allPresetIds = new Set([...matchedLhvs.map((x) => x.id), ...matched604.map((x) => x.id)]);
 
-  if (state.calcLhvMode === "auto" || (state.calcLhvMode !== "manual" && !allPresetIds.has(state.calcLhvMode))) {
-    if (matchedLhvs.length) {
+  if (state.calcLhvMode === "auto" || (state.calcLhvMode !== "manual" && state.calcLhvMode !== "__unselected__" && !allPresetIds.has(state.calcLhvMode))) {
+    // 僅當 114 年度有「唯一」對應熱值時才自動帶入；多分支（如 NG1/NG2、LPG L/kg）或僅有 6.0.4 舊版時，一律要求使用者明確選擇
+    if (matchedLhvs.length === 1) {
       state.calcLhvMode = matchedLhvs[0].id;
-    } else if (matched604.length) {
-      state.calcLhvMode = matched604[0].id;
+    } else if (matchedLhvs.length > 1 || matched604.length > 0) {
+      state.calcLhvMode = "__unselected__";
     } else {
       state.calcLhvMode = "manual";
     }
@@ -937,10 +1011,16 @@ function renderCalculator(): void {
   } else if (activeLegacy604) {
     state.calcCustomLhv = String(activeLegacy604.value);
     state.calcUnit = activeLegacy604.unit;
+  } else if (state.calcLhvMode === "__unselected__") {
+    state.calcCustomLhv = "";
   }
 
   const isPreset = Boolean(activeOfficialLhv || activeLegacy604);
+  const needsSelect = state.calcLhvMode === "__unselected__";
   const lhvSourceOptions = [
+    ...(needsSelect || matchedLhvs.length > 1 || matched604.length > 0
+      ? [`<option value="__unselected__" ${needsSelect ? "selected" : ""}>— 請明確選擇熱值來源／分支（不可自動混套）—</option>`]
+      : []),
     ...matchedLhvs.map(
       (h) => `<option value="${esc(h.id)}" ${h.id === state.calcLhvMode ? "selected" : ""}>[官方 114 年・最新] ${esc(h.label ?? h.fuel_zh)}：${fmtNum(h.lhv)} ${esc(h.unit)}</option>`
     ),
@@ -992,8 +1072,10 @@ function renderCalculator(): void {
           <label for="calc-lhv-mode">3. 低位熱值來源</label>
           <select id="calc-lhv-mode" class="form-control" style="margin-bottom:8px;">${lhvSourceOptions}</select>
           ${
-            activeLegacy604
-              ? `<div class="alert-banner alert-warn" style="margin-bottom:8px; font-size:0.78rem;">⚠️ <strong>非最新熱值警告：</strong>目前採用 <strong>6.0.4 版（108 年 6 月）</strong>舊版熱值（<code>[C-EPA-604] R${activeLegacy604.source_row}</code>）。${matchedLhvs.length ? "此燃料已有 114 年最新公告熱值，建議改選上方 114 年最新選項！" : "此燃料尚無 114 年公告，請確認是否改用實際量測／商品標示熱值。"}</div>`
+            needsSelect
+              ? `<div class="alert-banner alert-info" style="margin-bottom:8px; font-size:0.78rem;">此燃料有多個熱值分支（如 NG1/NG2 或 L/kg）或僅有 6.0.4 舊版參考值。依稽核規範，系統<strong>不自動預設</strong>，請於上方明確點選。</div>`
+              : activeLegacy604
+              ? `<div class="alert-banner alert-warn" style="margin-bottom:8px; font-size:0.78rem;">⚠️ <strong>非最新熱值警告：</strong>目前採用 <strong>6.0.4 版（108 年 6 月）</strong>舊版熱值（<code>[C-EPA-604] R${activeLegacy604.source_row}</code>）。${matchedLhvs.length ? "此燃料已有 114 年最新公告熱值，建議改選上方 114 年最新選項！" : "此燃料尚無 114 年公告，請確認是否改用實際量測／商品標示熱值。"}${activeLegacy604.unit_anomaly_note ? `<br/>${esc(activeLegacy604.unit_anomaly_note)}` : ""}</div>`
               : !matchedLhvs.length && !matched604.length
               ? `<div class="alert-banner alert-warn" style="margin-bottom:8px; font-size:0.78rem;">此燃料於 114 年公告與 6.0.4 舊版皆無熱值，請手動輸入（將標記為<strong>使用者自訂輸入</strong>）。</div>`
               : ""
@@ -1001,20 +1083,49 @@ function renderCalculator(): void {
           <div class="form-row-2">
             <div>
               <label for="calc-lhv" style="font-size:0.78rem; color:var(--text-muted);">低位熱值數值</label>
-              <input id="calc-lhv" type="number" step="any" min="0" class="form-control" placeholder="請輸入低位熱值" value="${esc(state.calcCustomLhv)}" ${isPreset ? "readonly" : ""} />
+              <input id="calc-lhv" type="number" step="any" min="0" class="form-control" placeholder="請輸入低位熱值（需 > 0）" value="${esc(state.calcCustomLhv)}" ${isPreset || needsSelect ? "readonly" : ""} />
             </div>
             <div>
               <label for="calc-unit" style="font-size:0.78rem; color:var(--text-muted);">熱值單位</label>
-              <select id="calc-unit" class="form-control" ${isPreset ? "disabled" : ""}>${unitOptions}</select>
+              <select id="calc-unit" class="form-control" ${isPreset || needsSelect ? "disabled" : ""}>${unitOptions}</select>
             </div>
           </div>
+          ${
+            state.calcLhvMode === "manual"
+              ? `<div class="form-row-2" style="margin-top:8px;">
+                  <div>
+                    <label for="calc-custom-src" style="font-size:0.74rem; color:var(--text-muted);">自訂熱值來源說明（選填，將寫入溯源）</label>
+                    <input id="calc-custom-src" type="text" class="form-control" placeholder="如：供應商檢測報告／商品標示" value="${esc(state.calcCustomSource)}" />
+                  </div>
+                  <div>
+                    <label for="calc-custom-yr" style="font-size:0.74rem; color:var(--text-muted);">適用年度（選填）</label>
+                    <input id="calc-custom-yr" type="text" class="form-control" placeholder="如：114年度" value="${esc(state.calcCustomYear)}" />
+                  </div>
+                </div>`
+              : ""
+          }
         </div>
 
         <div class="form-group">
-          <label for="calc-activity">4. 活動數據（選填，自動計算排放量；單位：${chem((LHV_UNIT_META[state.calcUnit] ?? LHV_UNIT_META["kcal/L"]).outDenom)}）</label>
+          <label for="calc-activity">4. 活動數據（選填，自動計算排放量與 CO<sub>2</sub>e；單位：${chem((LHV_UNIT_META[state.calcUnit] ?? LHV_UNIT_META["kcal/L"]).outDenom)}）</label>
           <input id="calc-activity" type="number" step="0.0001" min="0" class="form-control" placeholder="例如：1000.0000（將四捨五入至小數 4 位）" value="${esc(state.calcActivity)}" />
-          <div style="margin-top:6px; font-size:0.76rem; color:var(--text-muted);">
-            <strong>全站精度規範：</strong>活動數據小數 <code>4</code> 位｜係數小數 <code>10</code> 位｜排放量小數 <code>4</code> 位
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="calc-gwp">5. GWP 換算（113 公告 / AR5）</label>
+            <select id="calc-gwp" class="form-control">
+              <option value="ar5_moenv_28" ${state.calcGwpMode === "ar5_moenv_28" ? "selected" : ""}>AR5（燃燒 CH₄=28, N₂O=265）— 114年起燃燒適用</option>
+              <option value="ar5_moenv_30" ${state.calcGwpMode === "ar5_moenv_30" ? "selected" : ""}>AR5（石化 CH₄=30, N₂O=265）— 僅限化石製程/逸散</option>
+              <option value="none" ${state.calcGwpMode === "none" ? "selected" : ""}>不套用 GWP（僅輸出單氣體質量）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="calc-round-mode">6. 舍入流程</label>
+            <select id="calc-round-mode" class="form-control">
+              <option value="template" ${state.calcRoundMode === "template" ? "selected" : ""}>清冊合規（分段 ROUND：4 / 10 / 4 位）</option>
+              <option value="full_end" ${state.calcRoundMode === "full_end" ? "selected" : ""}>全精度末端舍入（差異比對用）</option>
+            </select>
           </div>
         </div>
       </div>
@@ -1048,6 +1159,22 @@ function renderCalculator(): void {
     state.calcActivity = (e.target as HTMLInputElement).value;
     updateCalcOutput();
   });
+  ($("calc-gwp") as HTMLSelectElement).addEventListener("change", (e) => {
+    state.calcGwpMode = (e.target as HTMLSelectElement).value as typeof state.calcGwpMode;
+    updateCalcOutput();
+  });
+  ($("calc-round-mode") as HTMLSelectElement).addEventListener("change", (e) => {
+    state.calcRoundMode = (e.target as HTMLSelectElement).value as typeof state.calcRoundMode;
+    updateCalcOutput();
+  });
+  document.getElementById("calc-custom-src")?.addEventListener("input", (e) => {
+    state.calcCustomSource = (e.target as HTMLInputElement).value;
+    updateCalcOutput();
+  });
+  document.getElementById("calc-custom-yr")?.addEventListener("input", (e) => {
+    state.calcCustomYear = (e.target as HTMLInputElement).value;
+    updateCalcOutput();
+  });
 
   updateCalcOutput();
 }
@@ -1069,41 +1196,53 @@ function updateCalcOutput(): void {
     return;
   }
 
-  const gases: Array<{ gas: string; kgTj: number | null; raw?: string }> = [];
+  const gases: Array<{ gas: "CO2" | "CH4" | "N2O"; kgTj: number | null; raw?: string }> = [];
+  let isBiogenic = false;
+  let namingWarn: string | null = null;
   if (state.calcSource === "stationary") {
     const s = item as StationaryItem;
-    gases.push({ gas: "CO₂", kgTj: s.co2_kg_tj });
-    gases.push({ gas: "CH₄", kgTj: s.ch4_kg_tj });
-    gases.push({ gas: "N₂O", kgTj: s.n2o_kg_tj });
+    isBiogenic = Boolean(s.is_biogenic);
+    namingWarn = s.naming_warning ?? null;
+    gases.push({ gas: "CO2", kgTj: s.co2_kg_tj });
+    gases.push({ gas: "CH4", kgTj: s.ch4_kg_tj });
+    gases.push({ gas: "N2O", kgTj: s.n2o_kg_tj });
   } else if (state.calcSource === "mobile_co2") {
     const m = item as MobileCo2Item;
-    gases.push({ gas: "CO₂", kgTj: m.co2_kg_tj });
+    gases.push({ gas: "CO2", kgTj: m.co2_kg_tj });
   } else {
     const m = item as MobileNonCo2Item;
-    gases.push({ gas: "CH₄", kgTj: m.ch4_kg_tj, raw: m.ch4_kg_tj_raw });
-    gases.push({ gas: "N₂O", kgTj: m.n2o_kg_tj, raw: m.n2o_kg_tj_raw });
+    gases.push({ gas: "CH4", kgTj: m.ch4_kg_tj, raw: m.ch4_kg_tj_raw });
+    gases.push({ gas: "N2O", kgTj: m.n2o_kg_tj, raw: m.n2o_kg_tj_raw });
   }
 
-  const lhvVal = state.calcCustomLhv.trim() === "" ? NaN : Number(state.calcCustomLhv);
   const unitMeta = LHV_UNIT_META[state.calcUnit] ?? LHV_UNIT_META["kcal/L"];
-  const kcalToTj = f.meta.kcal_to_tj;
+  const kcalToTjDec = toDec("0.0000000041868")!;
+  const toTjDec = toDec(unitMeta.toTJ)!;
 
   const officialSummary = gases
     .map((g) => `<span class="badge badge-official">${chem(g.gas)}: ${g.kgTj !== null ? fmtNum(g.kgTj) : esc(g.raw ?? "NA")} kg/TJ</span>`)
     .join(" ");
 
-  if (Number.isNaN(lhvVal) || lhvVal <= 0) {
+  const lhvDec = toDec(state.calcCustomLhv);
+  if (state.calcLhvMode === "__unselected__" || !lhvDec || lhvDec.n <= 0n) {
+    const errMsg =
+      state.calcLhvMode === "__unselected__"
+        ? "請先於左側明確選擇熱值來源／分支（如 NG1/NG2、L/kg 或 6.0.4 舊版／手動輸入）。"
+        : state.calcCustomLhv.trim() !== ""
+        ? "⚠️ 低位熱值必須為大於 0 的有限實數（已阻斷非有限數、0 或負值）。"
+        : "請於左側輸入低位熱值數值，即可即時展開完整算式與單位排放係數。";
     out.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong>已選燃料：${esc(item.name_zh)}</strong>
+        <strong>已選燃料：${chem(item.name_zh)}</strong>
         <span class="badge badge-cite">[C-MOENV-113] ${esc(item.source_sheet)} R${item.source_row}</span>
       </div>
+      ${namingWarn ? `<div class="alert-banner alert-warn" style="margin-top:8px; font-size:0.78rem;">${esc(namingWarn)}</div>` : ""}
       <div style="margin:8px 0;">官方原值：${officialSummary}</div>
       <div style="margin:8px 0; font-size:0.82rem; color:var(--text-muted);">
         單位換算（× 4.1868×10<sup>-9</sup> TJ/kcal，取小數 10 位）：
-        ${gases.map((g) => `${chem(g.gas)} = ${g.kgTj !== null ? fmt10(g.kgTj * kcalToTj) : "NA"} kg/kcal`).join(" ｜ ")}
+        ${gases.map((g) => `${chem(g.gas)} = ${g.kgTj !== null ? decFmt(decMul(toDec(g.kgTj)!, kcalToTjDec), 10) : "NA"} kg/kcal`).join(" ｜ ")}
       </div>
-      <div class="empty-state" style="padding:20px 10px;">請於左側輸入低位熱值數值，即可即時展開完整算式與單位排放係數。</div>`;
+      <div class="empty-state" style="padding:20px 10px;">${errMsg}</div>`;
     return;
   }
 
@@ -1115,60 +1254,130 @@ function updateCalcOutput(): void {
       ? findMatchingLhv604(item.name_zh, calcForm).find((x) => x.id === state.calcLhvMode) ?? null
       : null;
 
-  const actRaw = state.calcActivity.trim() === "" ? NaN : Number(state.calcActivity);
-  const hasAct = !Number.isNaN(actRaw) && actRaw >= 0;
-  const actRounded = hasAct ? roundFixed(actRaw, 4) : NaN;
+  const actStr = state.calcActivity.trim();
+  const actDecRaw = actStr !== "" ? toDec(actStr) : null;
+  const actInvalid = actStr !== "" && (!actDecRaw || actDecRaw.n < 0n);
+  const hasAct = Boolean(actDecRaw && actDecRaw.n >= 0n);
+  const actUsed = hasAct ? (state.calcRoundMode === "template" ? decRound(actDecRaw!, 4) : actDecRaw!) : null;
 
+  const gwpMap: Record<"CO2" | "CH4" | "N2O", number> | null =
+    state.calcGwpMode === "none"
+      ? null
+      : { CO2: 1, CH4: state.calcGwpMode === "ar5_moenv_30" ? 30 : 28, N2O: 265 };
+
+  const customMeta = [state.calcCustomSource.trim(), state.calcCustomYear.trim()].filter(Boolean).join(" / ");
   const stepLines: string[] = [
-    `燃料：${item.name_zh} (${item.name_en})`,
+    `燃料：${item.name_zh} (${item.name_en})${isBiogenic ? " [生質燃料]" : ""}`,
     `係數來源：[${item.citation_id}] ${item.source_sheet} R${item.source_row}`,
     officialLhv
       ? `熱值來源：[${officialLhv.citation_id}] 第 ${officialLhv.source_row} 點（${officialLhv.label ?? officialLhv.fuel_zh} = ${officialLhv.lhv} ${officialLhv.unit}，2026/02/10 發布）`
       : legacy604
       ? `熱值來源：[${legacy604.citation_id}] ${legacy604.source_sheet} R${legacy604.source_row}（${legacy604.fuel_zh} = ${legacy604.value} ${legacy604.unit}，${legacy604.source_note_ref}）\n⚠️ 注意：此為 108 年 6 月 6.0.4 版舊版熱值，非最新年度公告值！`
-      : `熱值來源：使用者自訂輸入（${lhvVal} ${state.calcUnit}）`,
+      : `熱值來源：使用者自訂輸入（${state.calcCustomLhv} ${state.calcUnit}${customMeta ? `；${customMeta}` : ""}）`,
     unitMeta.kind === "kcal"
-      ? `單位換算：1 kcal = 4.1868×10⁻⁹ TJ（[C-MOENV-113 附表一 註2]）`
+      ? `單位換算：1 kcal = 4.1868×10^-9 TJ（TJ = 10^12 J，非 MJ；[C-MOENV-113 附表一 註2]）`
       : unitMeta.kind === "mj"
-      ? `單位換算：1 MJ = 10⁻⁶ TJ`
+      ? `單位換算：1 MJ = 10^-6 TJ`
       : `單位換算：已為 TJ 基準`,
-    `精度規範：活動數據小數 4 位 ｜ 係數小數 10 位 ｜ 排放量小數 4 位`,
-    ...(hasAct ? [`活動數據：${fmt4(actRounded)} ${unitMeta.outDenom}`] : []),
+    `舍入模式：${state.calcRoundMode === "template" ? "清冊合規分段舍入（活動4位 / 單位係數10位 / 排放量公噸4位）" : "全精度末端舍入（十進位精確運算，僅最終顯示舍入）"}`,
+    `GWP 模式：${gwpMap ? `113公告/AR5（CO2=1, CH4=${gwpMap.CH4}, N2O=265）` : "不套用 GWP（僅單氣體質量）"}`,
+    ...(hasAct && actUsed ? [`活動數據：${decFmt(actUsed, 4)} ${unitMeta.outDenom}`] : []),
     "----------------------------------------",
   ];
+
+  let totalCo2eTonTemplate: Dec = { n: 0n, s: 0 };
+  let totalCo2eKgFull: Dec = { n: 0n, s: 0 };
+  let biogenicCo2Kg: Dec | null = null;
+  let biogenicCo2Ton: Dec | null = null;
+  let hasMissingGas = false;
 
   const kpisHtml = gases
     .map((g) => {
       if (g.kgTj === null) {
+        hasMissingGas = true;
         stepLines.push(`${g.gas}: 原表標記 ${g.raw ?? "NA"}，無法計算`);
         return `<div class="calc-kpi"><div class="calc-kpi-lbl">${chem(g.gas)} 排放係數</div><div class="calc-kpi-val">NA</div><div class="calc-kpi-unit">kg ${chem(g.gas)}/${chem(unitMeta.outDenom)}</div></div>`;
       }
-      const perUnitRaw = g.kgTj * unitMeta.toTJ * lhvVal;
-      const ef10 = roundFixed(perUnitRaw, 10);
+      const kgTjDec = toDec(g.kgTj)!;
+      const efFull = decMul(decMul(kgTjDec, toTjDec), lhvDec);
+      const ef10 = decRound(efFull, 10);
       stepLines.push(
-        `${g.gas} 係數：${g.kgTj} (kg/TJ) × ${unitMeta.toTJ} × ${lhvVal} (${state.calcUnit}) = ${fmt10(ef10)} kg/${unitMeta.outDenom}`
+        `${g.gas} 係數：${g.kgTj} × ${unitMeta.toTJ} × ${state.calcCustomLhv} = ${decFmt(ef10, 10)} kg/${unitMeta.outDenom}`
       );
       let emHtml = "";
-      if (hasAct) {
-        const emKg = roundFixed(actRounded * ef10, 4);
-        const emTon = roundFixed(emKg / 1000, 4);
-        stepLines.push(
-          `${g.gas} 排放量：${fmt4(actRounded)} × ${fmt10(ef10)} = ${fmt4(emKg)} kg（${fmt4(emTon)} 公噸）`
-        );
+      if (hasAct && actUsed && actDecRaw) {
+        const emKgFull = decMul(actDecRaw, efFull);
+        const emTonFull = decDivPow10(emKgFull, 3);
+        const emKgTpl = decMul(decRound(actDecRaw, 4), ef10);
+        const emTonTpl = decRound(decDivPow10(emKgTpl, 3), 4);
+
+        const shownKg = state.calcRoundMode === "template" ? emKgTpl : emKgFull;
+        const shownTon = state.calcRoundMode === "template" ? emTonTpl : emTonFull;
+
+        if (isBiogenic && g.gas === "CO2") {
+          biogenicCo2Kg = shownKg;
+          biogenicCo2Ton = shownTon;
+          stepLines.push(
+            `CO2 (生質單獨揭露)：${decFmt(shownKg, 4)} kg（${decFmt(shownTon, 4)} 公噸，不計入化石 CO2e 總量）`
+          );
+        } else {
+          if (gwpMap) {
+            const gwpD = toDec(gwpMap[g.gas])!;
+            const co2eTonT = decRound(decMul(emTonTpl, gwpD), 4);
+            const co2eKgF = decMul(emKgFull, gwpD);
+            totalCo2eTonTemplate = decAdd(totalCo2eTonTemplate, co2eTonT);
+            totalCo2eKgFull = decAdd(totalCo2eKgFull, co2eKgF);
+            stepLines.push(
+              `${g.gas} 排放量：${decFmt(shownKg, 4)} kg（${decFmt(shownTon, 4)} 公噸）｜× GWP ${gwpMap[g.gas]} = ${decFmt(state.calcRoundMode === "template" ? co2eTonT : decDivPow10(co2eKgF, 3), 4)} t CO2e`
+            );
+          } else {
+            stepLines.push(`${g.gas} 排放量：${decFmt(shownKg, 4)} kg（${decFmt(shownTon, 4)} 公噸）`);
+          }
+        }
         emHtml = `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); font-size:0.8rem;">
-          <div style="color:var(--text-muted);">排放量（小數 4 位）</div>
-          <strong style="font-family:var(--font-mono); color:var(--accent);">${fmt4(emKg)} kg</strong>
-          <div style="font-size:0.72rem; color:var(--text-subtle); font-family:var(--font-mono);">${fmt4(emTon)} 公噸</div>
+          <div style="color:var(--text-muted);">排放量（${isBiogenic && g.gas === "CO2" ? "生質單獨揭露" : "小數 4 位"}）</div>
+          <strong style="font-family:var(--font-mono); color:var(--accent);">${decFmt(shownKg, 4)} kg ${chem(g.gas)}</strong>
+          <div style="font-size:0.72rem; color:var(--text-subtle); font-family:var(--font-mono);">${decFmt(shownTon, 4)} t ${chem(g.gas)}</div>
         </div>`;
       }
-      return `<div class="calc-kpi"><div class="calc-kpi-lbl">${chem(g.gas)} 排放係數（小數 10 位）</div><div class="calc-kpi-val" style="font-size:0.98rem;">${fmt10(ef10)}</div><div class="calc-kpi-unit">kg ${chem(g.gas)} / ${chem(unitMeta.outDenom)}</div>${emHtml}</div>`;
+      return `<div class="calc-kpi"><div class="calc-kpi-lbl">${chem(g.gas)} 單位係數（10 位）</div><div class="calc-kpi-val" style="font-size:0.96rem;">${decFmt(ef10, 10)}</div><div class="calc-kpi-unit">kg ${chem(g.gas)} / ${chem(unitMeta.outDenom)}</div>${emHtml}</div>`;
     })
     .join("");
+
+  let totalBanner = "";
+  if (actInvalid) {
+    totalBanner = `<div class="alert-banner alert-warn" style="margin-bottom:10px;">⚠️ 活動數據格式無效或為負值，已阻斷排放量計算（僅接受 ≥ 0 之有限實數）。</div>`;
+  } else if (hasAct && gwpMap) {
+    const fullTon = decDivPow10(totalCo2eKgFull, 3);
+    const diffTon = decSub(totalCo2eTonTemplate, decRound(fullTon, 4));
+    const displayTon = state.calcRoundMode === "template" ? decFmt(totalCo2eTonTemplate, 4) : decFmt(fullTon, 4);
+    const scopeNote =
+      state.calcSource === "mobile_co2"
+        ? "（⚠️ 僅含 CO₂，未含 CH₄/N₂O，不可視為完整總排放量）"
+        : state.calcSource === "mobile_nonco2"
+        ? "（⚠️ 僅含 CH₄/N₂O，未含 CO₂）"
+        : hasMissingGas
+        ? "（⚠️ 含 NA 氣體，僅為已列氣體小計）"
+        : "";
+    totalBanner = `<div class="alert-banner alert-info" style="margin-bottom:10px;">
+      <strong>合計 CO<sub>2</sub>e 排放量：</strong>
+      <code style="font-size:1.05em;">${displayTon} t CO<sub>2</sub>e</code>
+      （全精度：${decFmt(totalCo2eKgFull, 4)} kg CO<sub>2</sub>e；與${state.calcRoundMode === "template" ? "全精度末端舍入" : "清冊分段舍入"}差值：${decFmt(diffTon, 4)} t）${scopeNote}
+      ${biogenicCo2Ton && biogenicCo2Kg ? `<div style="margin-top:4px;"><strong>生質 CO<sub>2</sub>（單獨揭露，未計入上方總量）：</strong><code>${decFmt(biogenicCo2Ton, 4)} t CO<sub>2</sub></code>（${decFmt(biogenicCo2Kg, 4)} kg）</div>` : ""}
+    </div>`;
+    stepLines.push("----------------------------------------");
+    stepLines.push(`合計 CO2e（${state.calcRoundMode === "template" ? "清冊分段" : "全精度"}）：${displayTon} t CO2e`);
+  }
+
+  const ch4Warn =
+    state.calcGwpMode === "ar5_moenv_30"
+      ? `<div class="alert-banner alert-warn" style="margin-top:8px; font-size:0.76rem;">⚠️ 注意：您目前選擇了石化甲烷 GWP=30。依 114 年度環境部規則，<strong>燃料燃燒（固定／移動）應採 28</strong>，30 僅適用於化石燃料相關之製程或逸散排放源。</div>`
+      : "";
 
   const fullText = stepLines.join("\n");
   out.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <strong>${esc(item.name_zh)} — 試算結果</strong>
+      <strong>${chem(item.name_zh)} — 試算結果</strong>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <span class="badge badge-cite">[C-MOENV-113] R${item.source_row}</span>
         ${
@@ -1180,8 +1389,11 @@ function updateCalcOutput(): void {
         }
       </div>
     </div>
+    ${namingWarn ? `<div class="alert-banner alert-warn" style="margin-top:8px; font-size:0.78rem;">${esc(namingWarn)}</div>` : ""}
+    ${ch4Warn}
     <div style="margin-top:8px;">${officialSummary}</div>
     <div class="calc-kpis">${kpisHtml}</div>
+    ${totalBanner}
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <strong style="font-size:0.82rem;">完整展開算式與溯源</strong>
       <button class="btn btn-sm" id="btn-copy-calc" type="button">複製算式</button>
@@ -1270,6 +1482,8 @@ function openDrawer(kind: string, id: string): void {
     ipcc = x.ipcc_source;
     notes = x.notes;
     extra = [
+      ...(x.naming_warning ? [{ label: "⚠️ 名稱辨識警示", value: x.naming_warning, cls: "badge-warn" }] : []),
+      ...(x.is_biogenic ? [{ label: "生質燃料註記", value: "CO2 依適用制度單獨揭露（不計入化石範疇一總量），CH4/N2O 計入排放量", cls: "badge-neutral" }] : []),
       { label: "CO₂ 官方原值 (kg/TJ)", value: fmtNum(x.co2_kg_tj), cls: "badge-official" },
       { label: "CH₄ 官方原值 (kg/TJ)", value: fmtNum(x.ch4_kg_tj), cls: "badge-official" },
       { label: "N₂O 官方原值 (kg/TJ)", value: fmtNum(x.n2o_kg_tj), cls: "badge-official" },
@@ -1408,7 +1622,11 @@ function closeDrawer(): void {
 }
 
 function csvCell(v: unknown): string {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  // 防止 Excel/ODS 公式注入（CSV Injection）
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
@@ -1421,10 +1639,10 @@ function exportCurrentCsv(): void {
   let fname = `moenv_113_${state.catTab}.csv`;
 
   if (state.catTab === "stationary") {
-    headers = ["父群組", "燃料中文名", "英文名", "CO2(kg/TJ)", "CH4(kg/TJ)", "N2O(kg/TJ)", "CO2(kg/kcal)", "source_sheet", "source_row", "citation_id"];
+    headers = ["父群組", "燃料中文名", "英文名", "是否生質", "CO2(kg/TJ)", "CH4(kg/TJ)", "N2O(kg/TJ)", "CO2(kg/kcal,10位)", "資料性質", "source_sheet", "source_row", "citation_id"];
     rows = f.stationary.items
       .filter((x) => matchesQuery(state.query, x.name_zh, x.name_en, x.group_zh, x.group_en))
-      .map((x) => [x.group_zh, x.name_zh, x.name_en, String(x.co2_kg_tj), String(x.ch4_kg_tj ?? ""), String(x.n2o_kg_tj ?? ""), fmt10(x.co2_kg_kcal_ods), x.source_sheet, String(x.source_row), x.citation_id]);
+      .map((x) => [x.group_zh, x.name_zh, x.name_en, x.is_biogenic ? "是(生質)" : "否", String(x.co2_kg_tj), String(x.ch4_kg_tj ?? ""), String(x.n2o_kg_tj ?? ""), fmt10(x.co2_kg_kcal_ods), "official_value", x.source_sheet, String(x.source_row), x.citation_id]);
   } else if (state.catTab === "mobile") {
     headers = ["表別", "燃料/技術中文名", "英文名", "CO2(kg/TJ)", "CH4(kg/TJ)", "N2O(kg/TJ)", "source_sheet", "source_row", "citation_id"];
     const cRows = f.mobile.co2_items
@@ -1484,8 +1702,8 @@ function renderGuide(): void {
   const elecSum = document.getElementById("guide-elec-summary");
   if (elecSum && state.elec?.status === "verified") {
     elecSum.innerHTML =
-      `<strong>114 年度電力排碳係數</strong> <span class="badge badge-ok">[C-MOENV-ELEC-114]</span>：` +
-      `產業 <code>0.466</code> 公斤 CO<sub>2</sub>e/度（<strong>企業盤查適用</strong>）、整體平均 <code>0.467</code>、民生住宅 <code>0.471</code>（能源署 115/6/2 公布，盤查系統 115/6/17 調整）。`;
+      `<strong>114 年度電力排碳係數</strong> <span class="badge badge-warn">[C-MOEA-ELEC-114 / C-MOENV-ELEC-114]</span>：` +
+      `產業 <code>0.466</code> 公斤 CO<sub>2</sub>e/度（<strong>限法定應盤查登錄事業之公用售電業外購電力適用</strong>；表燈營業／低壓／高壓／特高壓）、整體平均 <code>0.467</code>（電業管制機關管理依據）、民生住宅 <code>0.471</code>（能源署 115/6/2 公布，盤查系統 115/6/17 調整）。`;
   }
 
   $("guide-schedules-tbody").innerHTML = f.notice.schedules
@@ -1505,6 +1723,10 @@ function renderGuide(): void {
       const statusBadge =
         c.verification_status === "verified_local_file"
           ? `<span class="badge badge-ok">已驗證本地官方檔</span>`
+          : c.verification_status === "verified_text_no_attachment"
+          ? `<span class="badge badge-ok">官方本文已擷取（無附件）</span>`
+          : c.verification_status === "verified_text_attachment_pending"
+          ? `<span class="badge badge-warn">官方本文已擷取（附件待補）</span>`
           : c.verification_status === "verified_official_screenshot"
           ? `<span class="badge badge-ok">已存證官網公告截圖</span>`
           : c.verification_status === "verified_legacy_reference"
@@ -1641,12 +1863,21 @@ async function boot(): Promise<void> {
     $("hdr-proc").textContent = String(f.process.items.length);
     $("hdr-fug").textContent = String(f.fugitive.items.length);
     $("gwp-count").textContent = String(f.gwp_summary.species_count);
-    $("footer-meta").textContent = `資料來源：[C-MOENV-113] 環部授氣字第1139101231號 · SHA-256 ${f.meta.source_sha256.slice(0, 12)}…`;
+    const atlasGwp = document.getElementById("atlas-gwp-num");
+    if (atlasGwp) atlasGwp.textContent = String(f.gwp_summary.species_count);
+    const gwpBd = document.getElementById("gwp-breakdown");
+    if (gwpBd) {
+      gwpBd.textContent = `（含甲烷／石化甲烷 ${f.gwp_summary.ch4_rows ?? 2} 列、${f.gwp_summary.qualitative_lt1_count ?? 16} 列 <1 定性，排除 ${f.gwp_summary.group_headers ?? 2} 列分組標題）`;
+    }
+    $("footer-meta").textContent = `資料來源：[C-MOENV-113] 環部授氣字第1139101231號 · SHA-256 ${f.meta.source_sha256}`;
 
+    const banner = $("lhv-missing-banner");
     if (state.lhv.status !== "verified") {
-      ($("lhv-missing-banner") as HTMLElement).hidden = false;
-      $("lhv-missing-text").textContent = state.lhv.message + " ";
+      banner.hidden = false;
+      banner.innerHTML = `<strong>114 年熱值官方來源尚未匯入：</strong> ${esc(state.lhv.message)} <a href="https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268" target="_blank" rel="noopener noreferrer">前往環境部公告頁（Record_ID=3268）↗</a>`;
     } else {
+      banner.hidden = true;
+      banner.innerHTML = "";
       const pill = $("hdr-lhv-pill");
       pill.classList.remove("pill-warn");
       pill.style.background = "var(--ok-bg)";

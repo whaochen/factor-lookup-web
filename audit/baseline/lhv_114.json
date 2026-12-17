@@ -1,0 +1,111 @@
+{
+  "status": "verified",
+  "extracted_at": "2026-12-17T21:02:26+08:00",
+  "citation_id": "C-MOENV-LHV-114",
+  "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
+  "local_file": "refs/114年度熱值公告_環境部官網截圖_20260210.jpg",
+  "sha256": "aba65e97853990bf88396dd9e92f790eccb5bfcabe1f5e6dafab0890b248d385",
+  "title": "114年度車用汽油、柴油、液化石油氣及天然氣之熱值",
+  "published_date": "2026/02/10",
+  "source_org": "環境部氣候變遷署",
+  "preamble": "為利事業辦理溫室氣體排放量盤查登錄作業，本部依國內車用汽油、柴油、液化石油氣及天然氣之銷售業者所提供熱值及銷售量加權平均後熱值如下：",
+  "message": "已由環境部官網公告截圖（2026/02/10）逐字轉錄並存證於 refs/。",
+  "items": [
+    {
+      "id": "lhv114-gasoline",
+      "fuel_zh": "車用汽油",
+      "fuel_en": "Motor Gasoline",
+      "label": "車用汽油（kcal/L）",
+      "matched_fuels": [
+        "車用汽油"
+      ],
+      "lhv": 7586,
+      "hhv": null,
+      "unit": "kcal/L",
+      "note": "一、114年度車用汽油低位熱值為7,586kcal/L。",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 1,
+      "citation_id": "C-MOENV-LHV-114"
+    },
+    {
+      "id": "lhv114-diesel",
+      "fuel_zh": "柴油",
+      "fuel_en": "Gas/Diesel Oil",
+      "label": "柴油（kcal/L）",
+      "matched_fuels": [
+        "柴油"
+      ],
+      "lhv": 8636,
+      "hhv": null,
+      "unit": "kcal/L",
+      "note": "二、114年度柴油低位熱值為8,636kcal/L。",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 2,
+      "citation_id": "C-MOENV-LHV-114"
+    },
+    {
+      "id": "lhv114-lpg-l",
+      "fuel_zh": "液化石油氣",
+      "fuel_en": "Liquefied Petroleum Gases (LPG)",
+      "label": "液化石油氣（體積基準 kcal/L）",
+      "matched_fuels": [
+        "液化石油氣"
+      ],
+      "lhv": 5993,
+      "hhv": null,
+      "unit": "kcal/L",
+      "note": "三、114年度液化石油氣低位熱值為5,993 kcal/L或10,972 kcal/kg。",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 3,
+      "citation_id": "C-MOENV-LHV-114"
+    },
+    {
+      "id": "lhv114-lpg-kg",
+      "fuel_zh": "液化石油氣",
+      "fuel_en": "Liquefied Petroleum Gases (LPG)",
+      "label": "液化石油氣（質量基準 kcal/kg）",
+      "matched_fuels": [
+        "液化石油氣"
+      ],
+      "lhv": 10972,
+      "hhv": null,
+      "unit": "kcal/kg",
+      "note": "三、114年度液化石油氣低位熱值為5,993 kcal/L或10,972 kcal/kg。",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 3,
+      "citation_id": "C-MOENV-LHV-114"
+    },
+    {
+      "id": "lhv114-ng1",
+      "fuel_zh": "NG1 天然氣",
+      "fuel_en": "Natural Gas (NG1)",
+      "label": "NG1 天然氣（kcal/m³）",
+      "matched_fuels": [
+        "天然氣"
+      ],
+      "lhv": 8067,
+      "hhv": 8963,
+      "unit": "kcal/m³",
+      "note": "四、114年度NG1天然氣高位熱值為8,963 kcal/m³，依 2006 IPCC Guidenes for National Greenhouse Gas Inventories 建議之低位熱值為高位熱值乘以比例值（氣態燃料90%）計算後的低位熱值為8,067 kcal/m³。（註：原公告拼寫 Guidenes 照錄；8,963×0.9=8,066.7→8,067）",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 4,
+      "citation_id": "C-MOENV-LHV-114"
+    },
+    {
+      "id": "lhv114-ng2",
+      "fuel_zh": "NG2 天然氣",
+      "fuel_en": "Natural Gas (NG2)",
+      "label": "NG2 天然氣（kcal/m³）",
+      "matched_fuels": [
+        "天然氣"
+      ],
+      "lhv": 8728,
+      "hhv": 9698,
+      "unit": "kcal/m³",
+      "note": "五、114年度NG2天然氣高位熱值為9,698 kcal/m³，依 2006 IPCC Guidenes for National Greenhouse Gas Inventories 建議之低位熱值為高位熱值乘以比例值（氣態燃料90%）計算後的低位熱值為8,728 kcal/m³。（註：原公告拼寫 Guidenes 照錄；9,698×0.9=8,728.2→8,728）",
+      "source_sheet": "官網公告截圖（114年度熱值公告_環境部官網截圖_20260210.jpg）",
+      "source_row": 5,
+      "citation_id": "C-MOENV-LHV-114"
+    }
+  ]
+}

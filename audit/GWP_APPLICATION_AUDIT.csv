@@ -1,0 +1,6 @@
+﻿formula,name,value_ar5,locator,application_rule,status
+CO2,二氧化碳,1,C-MOENV-113 附表四 R3,全部燃燒/製程/逸散（生質CO2單獨揭露）,PASS
+CH4,甲烷,28,C-MOENV-113 附表四 R4,114年起：燃料燃燒（固定/移動）及非化石來源,PASS
+CH4,石化甲烷,30,C-MOENV-113 附表四 R5,114年起：限化石燃料相關製程或逸散排放源,PASS
+N2O,氧化亞氮,265,C-MOENV-113 附表四 R6,全部適用排放源,PASS
+附表四總計,66 筆有效資料列,65 種不重複化學式,C-MOENV-113 附表四 R3–R70,含2列CH4、16列<1定性；排除2列分組標題(R7/R47)；另4列註腳(R71–R74),PASS

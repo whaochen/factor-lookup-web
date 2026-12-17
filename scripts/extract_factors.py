@@ -29,11 +29,13 @@ AUDIT_DIR = ROOT / "data" / "audit"
 ODS_113_NAME = "113年2月5日公告溫室氣體排放係數.ods"
 ODS_CODES_NAME = "溫室氣體盤查作業相關代碼檔V2.ods"
 ODS_604_NAME = "溫室氣體排放係數管理表6.0.4(修).ods"
+ODS_TEMPLATE_NAME = "溫室氣體排放量清冊表單(範例).ods"
 LHV_114_IMG_NAME = "114年度熱值公告_環境部官網截圖_20260210.jpg"
 ELEC_114_IMG_NAME = "114年度電力排碳係數公告_環境部官網截圖_20260617.jpg"
 ODS_113_PATH = REFS_DIR / ODS_113_NAME
 ODS_CODES_PATH = REFS_DIR / ODS_CODES_NAME
 ODS_604_PATH = REFS_DIR / ODS_604_NAME
+ODS_TEMPLATE_PATH = REFS_DIR / ODS_TEMPLATE_NAME
 LHV_114_IMG_PATH = REFS_DIR / LHV_114_IMG_NAME
 ELEC_114_IMG_PATH = REFS_DIR / ELEC_114_IMG_NAME
 
@@ -280,12 +282,23 @@ def parse_stationary(rows: dict[int, list[Cell]]) -> dict[str, Any]:
         if not name_zh or co2 is None:
             continue
 
+        is_biogenic = 51 <= r <= 61
+        naming_warning = (
+            "官方中英文差異警示：原表中文標示「液化天然氣」，但英文為 Natural Gas Liquids (NGLs，天然氣凝結油，64,200 kg/TJ)，"
+            "與移動源 R15 之 Liquefied Natural Gas (LNG，56,100 kg/TJ) 及管線天然氣 (NG，56,100 kg/TJ) 屬不同燃料，嚴禁互換套用。"
+            if r == 11
+            else None
+        )
         items.append({
             "id": f"stat-r{r}",
+            "canonical_fuel_id": f"ipcc2006-stat-r{r}",
             "group_zh": cur_group_zh,
             "group_en": cur_group_en,
             "name_zh": name_zh,
             "name_en": name_en,
+            "is_biogenic": is_biogenic,
+            "naming_warning": naming_warning,
+            "value_type": "official_value",
             "co2_kg_tj": co2,
             "ch4_kg_tj": ch4,
             "n2o_kg_tj": n2o,
@@ -1108,13 +1121,33 @@ def parse_fugitive(rows: dict[int, list[Cell]]) -> list[dict[str, Any]]:
 
 def parse_gwp_summary(rows: dict[int, list[Cell]]) -> dict[str, Any]:
     species_count = 0
+    group_headers = 0
+    lt1_count = 0
+    ch4_rows = 0
+    formulas: set[str] = set()
     for r in range(3, 71):
-        if c_text(rows, r, 1) and c_text(rows, r, 2):
+        c0 = c_text(rows, r, 0)
+        c1 = c_text(rows, r, 1)
+        c2 = c_text(rows, r, 2)
+        if c1 and c2:
             species_count += 1
+            formulas.add(c1)
+            if c1 == "CH4":
+                ch4_rows += 1
+            if "<1" in c2:
+                lt1_count += 1
+        elif c0:
+            group_headers += 1
     return {
         "sheet": "附表四",
         "title": c_text(rows, 1, 0),
         "species_count": species_count,
+        "distinct_formulas": len(formulas),
+        "group_headers": group_headers,
+        "ch4_rows": ch4_rows,
+        "qualitative_lt1_count": lt1_count,
+        "footnotes_count": 4,
+        "row_range": "R3–R70（含 2 列分組標題，實際有效資料 66 列）",
         "ipcc_source": c_text(rows, 74, 0),
         "note": "本工具箱不重複維護多版本 GWP 表；請前往獨立 GWP 工具箱查詢 AR4/AR5/AR6 完整對照。",
         "citation_id": "C-MOENV-113",
@@ -1234,6 +1267,7 @@ def build_lhv_114(now_iso: str) -> tuple[dict[str, Any], str | None]:
     return (
         {
             "status": "verified",
+            "source_state": "verified_text_no_attachment",
             "extracted_at": now_iso,
             "citation_id": "C-MOENV-LHV-114",
             "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
@@ -1259,10 +1293,10 @@ def build_electricity_114(now_iso: str) -> tuple[dict[str, Any], str | None]:
     items = [
         {
             "id": "elec114-industry",
-            "category": "產業電力排碳係數（企業盤查適用）",
+            "category": "產業電力排碳係數",
             "value": 0.466,
             "unit": "公斤 CO2e/度",
-            "applicable_to": "表燈營業、低壓電力、高壓電力、特高壓電力用戶；本部公告「事業應盤查登錄及查驗溫室氣體排放量排放源」或「事業應盤查登錄溫室氣體排放量排放源」適用。",
+            "applicable_to": "表燈營業、低壓電力、高壓電力、特高壓電力用戶；限環境部公告「事業應盤查登錄及查驗溫室氣體排放量排放源」或「事業應盤查登錄溫室氣體排放量排放源」之公用售電業外購電力適用（非所有企業或非公用售電業電源一律適用）。",
             "is_primary_for_inventory": True,
             "source_sheet": sheet,
             "source_row": 1,
@@ -1294,6 +1328,7 @@ def build_electricity_114(now_iso: str) -> tuple[dict[str, Any], str | None]:
     return (
         {
             "status": "verified",
+            "source_state": "verified_text_attachment_pending",
             "extracted_at": now_iso,
             "citation_id": "C-MOENV-ELEC-114",
             "title": "盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整",
@@ -1338,7 +1373,7 @@ MAP_604_TO_113: dict[tuple[str, str], list[str]] = {
     ("固定源", "煤球"): ["煤球"],
     ("固定源", "焦炭"): ["焦炭"],
     ("固定源", "石油焦"): ["石油焦"],
-    ("固定源", "航空汽油"): ["航空汽油", "航空燃油-汽油型"],
+    ("固定源", "航空汽油"): ["航空汽油"],  # F08: Jet Gasoline 屬 6.0.4 合併列，改於 note 提示，不自動混配
     ("固定源", "航空燃油"): ["航空燃油-煤油型"],
     ("固定源", "原油"): ["原油"],
     ("固定源", "奧里油"): ["奧里油"],
@@ -1399,6 +1434,15 @@ def build_lhv_604(now_iso: str) -> tuple[dict[str, Any], str | None]:
         updated_yr = c_text(rows, r, 21)
         if not fuel_zh or hv is None:
             continue
+        unit_anomaly_note = (
+            "原表單位警示：6.0.4 R25 標示 kcal/M3（NGLs 通常為液態），請謹慎核對體積/質量基準。"
+            if (cur_form, fuel_zh) == ("固定源", "天然氣凝結油")
+            else "原表單位警示：6.0.4 R36 標示 kcal/L（乙烷常溫為氣態），請謹慎核對狀態與基準。"
+            if (cur_form, fuel_zh) == ("固定源", "乙烷")
+            else "原表註記：6.0.4 R21 同時並列 Aviation Gasoline / (Jet Gasoline)，本工具不自動配對至 Jet Gasoline。"
+            if (cur_form, fuel_zh) == ("固定源", "航空汽油")
+            else None
+        )
         items.append({
             "id": f"lhv604-r{r}",
             "emission_form": cur_form,
@@ -1409,9 +1453,11 @@ def build_lhv_604(now_iso: str) -> tuple[dict[str, Any], str | None]:
             "value": hv,
             "unit": norm_604_unit(unit_raw),
             "unit_raw": unit_raw,
+            "unit_anomaly_note": unit_anomaly_note,
             "source_note_ref": src_note,
             "updated_year": updated_yr,
             "is_legacy": True,
+            "value_type": "historical_value",
             "source_sheet": sheet,
             "source_row": r,
             "citation_id": "C-EPA-604",
@@ -1530,20 +1576,44 @@ def main() -> int:
             "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
             "local_file": f"refs/{LHV_114_IMG_NAME}" if sha_lhv else None,
             "sha256": sha_lhv,
-            "verification_status": "verified_official_screenshot" if sha_lhv else "pending_official_file",
+            "verification_status": "verified_text_no_attachment" if sha_lhv else "pending_official_file",
             "standard_citation_zh": "環境部氣候變遷署（2026）。114年度車用汽油、柴油、液化石油氣及天然氣之熱值（2026年2月10日發布）。事業溫室氣體排放量資訊平台（Record_ID=3268）。",
+        },
+        {
+            "citation_id": "C-MOEA-ELEC-114",
+            "title": "經濟部能源署《114年度電力排碳係數》公布新聞（0.467 整體 / 0.466 產業 / 0.471 住宅）",
+            "publisher": "中華民國經濟部能源署",
+            "version_date": "2026-06-02（民國115年6月2日）",
+            "locator": "經濟部即時新聞 news_id=122891（另附 附件_114年度電力排碳係數.pdf 待補存證）",
+            "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+            "local_file": f"refs/{ELEC_114_IMG_NAME}" if sha_elec else None,
+            "sha256": sha_elec,
+            "verification_status": "verified_text_attachment_pending" if sha_elec else "pending_official_file",
+            "standard_citation_zh": "經濟部能源署（2026）。114年度電力排碳係數（民國115年6月2日公布）。經濟部即時新聞（news_id=122891）。",
         },
         {
             "citation_id": "C-MOENV-ELEC-114",
             "title": "環境部《盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整》",
-            "publisher": "中華民國環境部／經濟部能源署",
-            "version_date": "2026-06-17（經濟部能源署 2026-06-02 公布）",
-            "locator": "環境部公告截圖（含經濟部新聞連結 news_id=122891；原公告另附 PDF）",
-            "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+            "publisher": "中華民國環境部",
+            "version_date": "2026-06-17（民國115年6月17日）",
+            "locator": "環境部公告本文截圖（盤查系統調整與115/6/2前已完成查驗過渡條款）",
+            "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsList.aspx?Type_ID=1",
             "local_file": f"refs/{ELEC_114_IMG_NAME}" if sha_elec else None,
             "sha256": sha_elec,
-            "verification_status": "verified_official_screenshot" if sha_elec else "pending_official_file",
-            "standard_citation_zh": "環境部、經濟部能源署（2026）。114年度電力排碳係數（經濟部能源署115年6月2日公布；環境部盤查登錄系統115年6月17日調整）。",
+            "verification_status": "verified_text_attachment_pending" if sha_elec else "pending_official_file",
+            "standard_citation_zh": "環境部（2026）。盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整。事業溫室氣體排放量資訊平台。",
+        },
+        {
+            "citation_id": "C-MOENV-TEMPLATE",
+            "title": "環境部《溫室氣體排放量清冊表單(範例)》",
+            "publisher": "中華民國環境部",
+            "version_date": "範例版（詳見本地檔）",
+            "locator": "表單填寫說明與公式（活動數據小數4位、單位排放係數小數10位、排放量公噸小數4位）",
+            "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/Downloads/FileDownloads.aspx?Type_ID=2",
+            "local_file": f"refs/{ODS_TEMPLATE_NAME}" if ODS_TEMPLATE_PATH.exists() else None,
+            "sha256": sha256_file(ODS_TEMPLATE_PATH) if ODS_TEMPLATE_PATH.exists() else None,
+            "verification_status": "verified_local_file" if ODS_TEMPLATE_PATH.exists() else "not_present_optional",
+            "standard_citation_zh": "環境部。溫室氣體排放量清冊表單(範例)。事業溫室氣體排放量資訊平台。",
         },
         {
             "citation_id": "C-EPA-604",

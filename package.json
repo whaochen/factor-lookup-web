@@ -7,6 +7,7 @@
   "scripts": {
     "extract": "python scripts/extract_factors.py",
     "verify": "python scripts/verify_factors.py",
+    "audit": "python scripts/audit_independent.py && python scripts/test_audit_suite.py",
     "typecheck": "npx --no-install tsc --noEmit",
     "build": "node scripts/build.mjs",
     "preview": "python -m http.server 4174 --directory dist"
