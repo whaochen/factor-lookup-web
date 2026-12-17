@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>環境部溫室氣體排放係數與熱值查詢工具箱 | 晧脈元素庫 · S 硫</title>
+  <meta name="description" content="獨立靜態 Web 工具箱：查詢環境部《113年2月5日公告溫室氣體排放係數》（固定燃燒、移動燃燒、製程、逸散）與《114年度熱值公告》、114年度電力排碳係數，內建透明係數 × 熱值試算器，零後端、零留存、逐列溯源。" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="https://hao-element-matrix.pages.dev/badge.js" defer></script>
+</head>
+<body data-gwp-toolbox-url="https://gwp-toolbox.pages.dev/">
+  <!-- 預留晧脈元素庫雙層 Banner 插槽（本次保持獨立發布，不與其他子專案耦合） -->
+  <div id="homai-banner-slot" data-slot="homai-header"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="hao-banner-grid">
+      <div class="hao-banner-left">
+        <div class="hao-layer-top">
+          <div class="brand">
+            <div class="element-tile" title="晧脈元素庫 · 元素 S（硫），第 16 號">
+              <span class="el-num">16</span>
+              <span class="el-sym">S</span>
+              <span class="el-name">Sulfur</span>
+            </div>
+            <div>
+              <h1 class="brand-title">環境部溫室氣體排放係數與熱值查詢工具箱</h1>
+              <p class="brand-sub">《113 年 2 月 5 日公告排放係數》×《114 年度熱值公告》· 零後端、零留存、逐列溯源</p>
+            </div>
+          </div>
+
+          <div class="nav-controls">
+            <nav class="tab-group" aria-label="主分頁切換">
+              <button class="tab-btn active" data-tab="lookup" id="tab-btn-lookup" type="button">係數與熱值查詢系統</button>
+              <button class="tab-btn" data-tab="guide" id="tab-btn-guide" type="button">指南與法規依據</button>
+            </nav>
+            <button class="icon-btn" id="theme-toggle" type="button" title="切換深色／淺色模式">🌙 深色</button>
+          </div>
+        </div>
+
+        <div class="hao-layer-bottom">
+          <div class="hao-metrics-strip">
+            <span class="hao-metric-pill">113 係數總計 <strong id="hdr-total">347</strong> 筆</span>
+            <span class="hao-metric-pill">固定燃燒 <strong id="hdr-stat">53</strong></span>
+            <span class="hao-metric-pill">移動燃燒 <strong id="hdr-mob">15</strong></span>
+            <span class="hao-metric-pill">製程排放 <strong id="hdr-proc">226</strong></span>
+            <span class="hao-metric-pill">逸散排放 <strong id="hdr-fug">53</strong></span>
+            <span class="hao-metric-pill pill-warn" id="hdr-lhv-pill">114 熱值 <strong>6</strong></span>
+            <span class="hao-metric-pill pill-warn" id="hdr-elec-pill">114 電力(產業) <strong>0.466</strong></span>
+          </div>
+          <hao-element-badge symbol="S" theme="auto" compact="false"></hao-element-badge>
+        </div>
+      </div>
+
+      <a class="atlas-card" href="#guide" id="atlas-card-link" title="前往指南與法規依據">
+        <div class="atlas-head">
+          <span><span class="atlas-live-dot"></span>MOENV · S 硫 · 113 × 114</span>
+          <span class="atlas-live-pill">LIVE</span>
+        </div>
+        <div class="atlas-body">
+          <div class="atlas-node"><span class="atlas-tag">附表一</span><span class="atlas-num">68</span><span class="atlas-lbl">固定/移動</span></div>
+          <div class="atlas-node atlas-node-gold"><span class="atlas-tag">附表二</span><span class="atlas-num">226</span><span class="atlas-lbl">製程/矩陣</span></div>
+          <div class="atlas-node"><span class="atlas-tag">附表三</span><span class="atlas-num">53</span><span class="atlas-lbl">逸散排放</span></div>
+          <div class="atlas-node"><span class="atlas-tag">附表四</span><span class="atlas-num">70</span><span class="atlas-lbl">GWP 連結</span></div>
+        </div>
+        <div class="atlas-foot">環部授氣字第1139101231號 · 點擊檢視法源</div>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 分頁 2：係數與熱值查詢系統 -->
+    <section id="panel-lookup" class="main-panel active" aria-labelledby="tab-btn-lookup">
+      <div class="category-bar" role="tablist" aria-label="係數分類頁籤">
+        <button class="cat-btn active" data-cat="stationary" type="button" role="tab">固定燃燒 (附表一)</button>
+        <button class="cat-btn" data-cat="mobile" type="button" role="tab">移動燃燒 (附表一)</button>
+        <button class="cat-btn" data-cat="process" type="button" role="tab">製程排放 (附表二)</button>
+        <button class="cat-btn" data-cat="fugitive" type="button" role="tab">逸散排放 (附表三)</button>
+        <button class="cat-btn" data-cat="lhv114" type="button" role="tab">114 年熱值與電力 <span class="cat-dot-warn" id="lhv-tab-dot"></span></button>
+        <button class="cat-btn cat-btn-calc" data-cat="calc" type="button" role="tab">係數 × 熱值試算</button>
+      </div>
+
+      <div class="toolbar" id="lookup-toolbar">
+        <div class="search-wrap">
+          <input type="search" id="search-input" class="search-input" placeholder="搜尋燃料／物質／製程中文名、英文名、化學式或關鍵字（如：車用汽油、柴油、天然氣、CaCO3、CF4、Bo）..." autocomplete="off" />
+        </div>
+        <div class="toolbar-actions">
+          <span class="result-count" id="result-count">載入中…</span>
+          <button class="btn btn-secondary" id="btn-export-csv" type="button" title="匯出目前篩選結果 CSV（含 source_sheet、source_row、citation_id）">匯出 CSV</button>
+        </div>
+      </div>
+
+      <div class="subfilter-bar" id="subfilter-bar" hidden></div>
+
+      <div class="legend-strip" id="legend-strip">
+        <span class="legend-item"><span class="swatch swatch-official"></span><strong>官方公告原值</strong>（原表黃色欄，如 <code>kg/TJ</code>）</span>
+        <span class="legend-item"><span class="swatch swatch-converted"></span><strong>公式換算值</strong>（原表灰色欄，<code>kg/kcal = kg/TJ × 4.1868×10<sup>-9</sup></code>，取小數 10 位）</span>
+        <span class="legend-item"><span class="swatch swatch-missing"></span><strong>6.0.4 舊版（虛線框）＝非最新，僅供參考／未收錄需手動核對</strong></span>
+        <span class="legend-hint">點擊任意資料列可展開詳情抽屜（含原始列號與 IPCC 註腳）。</span>
+      </div>
+
+      <div id="lhv-missing-banner" class="alert-banner alert-warn" hidden>
+        <strong>114 年熱值官方檔尚未匯入：</strong>
+        <span id="lhv-missing-text"></span>
+        <a href="https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268" target="_blank" rel="noopener noreferrer">前往環境部公告頁（Record_ID=3268）↗</a>
+      </div>
+
+      <div id="lookup-content" class="content-card">
+        <p class="loading-text">正在載入 113 年公告排放係數資料…</p>
+      </div>
+
+      <div class="gwp-link-card" id="gwp-link-card">
+        <div>
+          <strong>附表四：溫暖化潛勢（GWP，AR5 Table 8.A.1）</strong>
+          <span class="muted"> — 原表共收錄 <span id="gwp-count">70</span> 種溫室氣體。本工具箱不重複維護多版本 GWP，請前往獨立 GWP 工具箱查詢 AR4／AR5／AR6 完整對照。</span>
+        </div>
+        <span id="gwp-link-action" class="badge badge-neutral">獨立 GWP 工具箱（請於部署時設定 data-gwp-toolbox-url）</span>
+      </div>
+    </section>
+
+    <!-- 分頁 1：指南與法規依據 -->
+    <section id="panel-guide" class="main-panel" aria-labelledby="tab-btn-guide" hidden>
+      <div class="guide-grid">
+        <article class="card">
+          <h2>1. 公告法源與適用範圍 <span class="badge badge-cite">[C-MOENV-113]</span></h2>
+          <p class="guide-lead" id="guide-notice-title">載入中…</p>
+          <div class="info-box">
+            <div><strong>法源依據：</strong><span id="guide-legal-basis">—</span></div>
+            <div><strong>發文字號：</strong><span id="guide-doc-no">—</span></div>
+            <div><strong>原始位置：</strong><code>說明</code> 工作表 R1–R3</div>
+          </div>
+          <h3>公告事項原文</h3>
+          <ul class="notice-list" id="guide-announcement-list"></ul>
+          <div class="alert-banner alert-info">
+            <strong>外購電力與蒸汽提醒：</strong>依公告事項一(四)，購買或使用公用售電業電力者，應依盤查及查驗時<strong>經濟部最新公告之電力排碳係數</strong>，並非固定寫死於本表。
+            <div id="guide-elec-summary" style="margin-top:6px;"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>2. 單位換算與計算公式透明說明</h2>
+          <div class="formula-block">
+            <div class="formula-title">固定／移動燃燒排放係數 <span class="badge badge-cite">[C-MOENV-113 附表一 R4、R6]</span></div>
+            <div class="formula-code">排放係數 = 燃料單位熱值排放係數 × 低位熱值</div>
+          </div>
+          <div class="formula-block">
+            <div class="formula-title">熱值單位換算 <span class="badge badge-cite">[C-MOENV-113 附表一 註2]</span></div>
+            <div class="formula-code">1 千卡 (kcal) = 4.1868 × 10<sup>-9</sup> 兆焦耳 (TJ)</div>
+            <p class="formula-note">原表 <code>附表一</code> R6 灰色欄表頭原文寫作 <code>排放係數×4186.8×10<sup>-9</sup>×10<sup>-3</sup></code>（數值同為 <code>4.1868×10<sup>-9</sup></code>）。本系統嚴格以 <code>4.1868×10<sup>-9</sup></code> 計算，例如車用汽油 <code>69,300 × 4.1868×10<sup>-9</sup> = 2.9014524×10<sup>-4</sup> kg/kcal</code>（對齊原表顯示 <code>2.90E-04</code>）。</p>
+          </div>
+          <div class="formula-block">
+            <div class="formula-title">非能源產品使用（潤滑劑、石蠟） <span class="badge badge-cite">[C-MOENV-113 附表二_非能源產品]</span></div>
+            <div class="formula-code">CO<sub>2</sub> 排放係數 (公噸/TJ) = 20 (ton C/TJ) × ODU (預設 0.2) × 44/12</div>
+          </div>
+          <div class="formula-block">
+            <div class="formula-title">生活廢水甲烷排放係數 <span class="badge badge-cite">[C-MOENV-113 附表三 R2、R8–R9]</span></div>
+            <div class="formula-code">CH<sub>4</sub> 排放係數 (kg CH<sub>4</sub>/kg BOD 或 COD) = B<sub>o</sub> × MCF<sub>j</sub></div>
+            <p class="formula-note">預設 <code>B<sub>o</sub> = 0.6 kg CH<sub>4</sub>/kg BOD</code> 或 <code>0.25 kg CH<sub>4</sub>/kg COD</code>。</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>3. 《113 年係數》×《114 年熱值》配對注意事項</h2>
+          <ul class="bullet-list">
+            <li><strong>兩份獨立文件：</strong>「排放係數公告版次（113 年 2 月 5 日）」與「熱值公告年度（114 年度）」分屬不同官方文件；填報盤查清冊與接受第三方查驗時，必須<strong>同時記錄</strong>兩份 <code>citation_id</code>（<code>[C-MOENV-113]</code> 與 <code>[C-MOENV-LHV-114]</code>）。</li>
+            <li><strong>區分原值與換算值：</strong>原表<strong>黃色欄位</strong>為官方公告原值（<code>kg/TJ</code>）；<strong>灰色欄位</strong>為單位換算結果（<code>kg/kcal</code>）。本介面以黃／灰底色與標籤明確區隔，避免混淆。</li>
+            <li><strong>四捨五入精度規範（全站統一）：</strong>
+              <strong>活動數據</strong>取至小數點後 <code>4</code> 位；
+              <strong>排放係數（單位換算與試算係數）</strong>取至小數點後 <code>10</code> 位；
+              <strong>排放量</strong>取至小數點後 <code>4</code> 位（公式：<code>ROUND(活動數據, 4) × ROUND(係數, 10) → ROUND(排放量, 4)</code>）。
+            </li>
+            <li><strong>零捏造原則：</strong>若某燃料未收錄於 114 年熱值公告（或尚未匯入官方原始檔），系統一律顯示「來源未收錄 / 需手動核對」，試算器僅允許以「使用者自訂輸入」模式代入。</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>4. 權威引用格式與官方連結總表</h2>
+          <div id="guide-citations-list" class="citations-stack"></div>
+        </article>
+
+        <article class="card card-full">
+          <h2>5. 各附表對應 IPCC 原始文獻總覽 <span class="badge badge-cite">[C-MOENV-113 說明 R5–R19]</span></h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>附表群組</th>
+                  <th>表名稱</th>
+                  <th>IPCC 資料來源原文</th>
+                  <th>列號</th>
+                </tr>
+              </thead>
+              <tbody id="guide-schedules-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- 詳情抽屜（Detail Drawer） -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="detail-drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawer-kicker">—</div>
+        <h2 class="drawer-title" id="drawer-title">—</h2>
+        <div class="drawer-sub" id="drawer-sub"></div>
+      </div>
+      <button class="icon-btn" id="drawer-close" type="button" aria-label="關閉詳情">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>環境部溫室氣體排放係數與熱值查詢工具箱 · 純靜態前端、零後端、零留存</span>
+      <span id="footer-meta">資料來源：[C-MOENV-113] 環部授氣字第1139101231號</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/main.js"></script>
+</body>
+</html>

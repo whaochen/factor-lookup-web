@@ -1,0 +1,62 @@
+[
+  {
+    "citation_id": "C-MOENV-113",
+    "title": "環境部《113年2月5日公告溫室氣體排放係數》（環部授氣字第1139101231號）",
+    "publisher": "中華民國環境部",
+    "version_date": "2024-02-05（民國113年2月5日）",
+    "locator": "環部授氣字第1139101231號；共 10 個工作表（說明、附表一至附表四）",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/Downloads/FileDownloads.aspx?Type_ID=6",
+    "local_file": "refs/113年2月5日公告溫室氣體排放係數.ods",
+    "sha256": "085fe962e158078e5b3383568b4eeeda0466373ae2d0f62f7870efa0a0dcd0b0",
+    "verification_status": "verified_local_file",
+    "standard_citation_zh": "環境部（2024）。溫室氣體排放係數（環部授氣字第1139101231號，中華民國113年2月5日公告）。事業溫室氣體排放量資訊平台。"
+  },
+  {
+    "citation_id": "C-MOENV-LHV-114",
+    "title": "環境部《114年度車用汽油、柴油、液化石油氣及天然氣之熱值》",
+    "publisher": "中華民國環境部氣候變遷署",
+    "version_date": "2026-02-10（民國115年2月10日）",
+    "locator": "事業溫室氣體排放量資訊平台 Record_ID=3268（公告本文一～五，無附件）",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/News/NewsCont.aspx?Type_ID=1&Record_ID=3268",
+    "local_file": "refs/114年度熱值公告_環境部官網截圖_20260210.jpg",
+    "sha256": "aba65e97853990bf88396dd9e92f790eccb5bfcabe1f5e6dafab0890b248d385",
+    "verification_status": "verified_official_screenshot",
+    "standard_citation_zh": "環境部氣候變遷署（2026）。114年度車用汽油、柴油、液化石油氣及天然氣之熱值（2026年2月10日發布）。事業溫室氣體排放量資訊平台（Record_ID=3268）。"
+  },
+  {
+    "citation_id": "C-MOENV-ELEC-114",
+    "title": "環境部《盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整》",
+    "publisher": "中華民國環境部／經濟部能源署",
+    "version_date": "2026-06-17（經濟部能源署 2026-06-02 公布）",
+    "locator": "環境部公告截圖（含經濟部新聞連結 news_id=122891；原公告另附 PDF）",
+    "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+    "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
+    "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
+    "verification_status": "verified_official_screenshot",
+    "standard_citation_zh": "環境部、經濟部能源署（2026）。114年度電力排碳係數（經濟部能源署115年6月2日公布；環境部盤查登錄系統115年6月17日調整）。"
+  },
+  {
+    "citation_id": "C-EPA-604",
+    "title": "行政院環保署《溫室氣體排放係數管理表 6.0.4 版（108 年 6 月）》（舊版參考，非最新）",
+    "publisher": "行政院環境保護署（現環境部）",
+    "version_date": "2019-06（民國108年6月）",
+    "locator": "1_固定源與移動源(燃料)CO2排放係數（R7–R61；註1–註3）",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/Downloads/FileDownloads.aspx?Type_ID=6",
+    "local_file": "refs/溫室氣體排放係數管理表6.0.4(修).ods",
+    "sha256": "d6c2862a1711d3164ae600fa6a5e5bd2a35577ca2a0612fd566939629ec18ad2",
+    "verification_status": "verified_legacy_reference",
+    "standard_citation_zh": "行政院環境保護署（2019）。溫室氣體排放係數管理表（6.0.4版，民國108年6月）。註：此為舊版管理表，僅供歷史對照或無最新公告熱值之參考。"
+  },
+  {
+    "citation_id": "C-MOENV-CODES-V2",
+    "title": "環境部《溫室氣體盤查作業相關代碼檔V2》（選配交叉對照）",
+    "publisher": "中華民國環境部",
+    "version_date": "V2（詳見本地檔）",
+    "locator": "附表四～附表十",
+    "official_url": "https://ghgregistry.moenv.gov.tw/epa_ghg/Downloads/FileDownloads.aspx?Type_ID=6",
+    "local_file": "refs/溫室氣體盤查作業相關代碼檔V2.ods",
+    "sha256": "6799ac6cc9a0a4c5e8b51202289d271a5c0ead0181fac7cb61ec99f3e46c320b",
+    "verification_status": "verified_local_file_optional",
+    "standard_citation_zh": "環境部。溫室氣體盤查作業相關代碼檔V2。事業溫室氣體排放量資訊平台。"
+  }
+]

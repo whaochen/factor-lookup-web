@@ -1,0 +1,49 @@
+{
+  "status": "verified",
+  "extracted_at": "2026-12-17T21:02:26+08:00",
+  "citation_id": "C-MOENV-ELEC-114",
+  "title": "盤查登錄系統114年度電力排碳係數自即日（115年6月17日）起依經濟部能源署公布調整",
+  "published_date": "2026/06/17",
+  "moea_published_date": "2026/06/02（民國115年6月2日）",
+  "source_org": "環境部（依經濟部能源署公布）",
+  "official_url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=122891",
+  "local_file": "refs/114年度電力排碳係數公告_環境部官網截圖_20260617.jpg",
+  "sha256": "01134c5939376e2215b9753cc19c8c6c92caec1a0941438f5e16b9b6693b6d39",
+  "transition_note": "盤查登錄系統自115年6月17日起配合調整；若事業已於115年6月2日前完成排放量清冊及盤查報告書上傳，並已完成查驗作業者，其既有查驗結果仍屬有效，毋須因本次系統調整重新辦理查驗作業。",
+  "attachment_note": "原公告另附「附件_114年度電力排碳係數.pdf」（目前僅存證公告本文截圖，如需 PDF 原檔請另行放入 refs/）。",
+  "items": [
+    {
+      "id": "elec114-industry",
+      "category": "產業電力排碳係數（企業盤查適用）",
+      "value": 0.466,
+      "unit": "公斤 CO2e/度",
+      "applicable_to": "表燈營業、低壓電力、高壓電力、特高壓電力用戶；本部公告「事業應盤查登錄及查驗溫室氣體排放量排放源」或「事業應盤查登錄溫室氣體排放量排放源」適用。",
+      "is_primary_for_inventory": true,
+      "source_sheet": "官網公告截圖（114年度電力排碳係數公告_環境部官網截圖_20260617.jpg）",
+      "source_row": 1,
+      "citation_id": "C-MOENV-ELEC-114"
+    },
+    {
+      "id": "elec114-overall",
+      "category": "整體平均電力排碳係數",
+      "value": 0.467,
+      "unit": "公斤 CO2e/度",
+      "applicable_to": "用於檢視公用售電業整體銷售電量之平均電力排碳情形，作為電業管制機關進行管理之依據。",
+      "is_primary_for_inventory": false,
+      "source_sheet": "官網公告截圖（114年度電力排碳係數公告_環境部官網截圖_20260617.jpg）",
+      "source_row": 1,
+      "citation_id": "C-MOENV-ELEC-114"
+    },
+    {
+      "id": "elec114-residential",
+      "category": "民生住宅電力排碳係數",
+      "value": 0.471,
+      "unit": "公斤 CO2e/度",
+      "applicable_to": "住宅（電價種類為表燈非營業、包燈用戶）。",
+      "is_primary_for_inventory": false,
+      "source_sheet": "官網公告截圖（114年度電力排碳係數公告_環境部官網截圖_20260617.jpg）",
+      "source_row": 1,
+      "citation_id": "C-MOENV-ELEC-114"
+    }
+  ]
+}

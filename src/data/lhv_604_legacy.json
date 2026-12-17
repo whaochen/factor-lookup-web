@@ -1,0 +1,834 @@
+{
+  "status": "verified_legacy",
+  "extracted_at": "2026-12-17T21:02:26+08:00",
+  "citation_id": "C-EPA-604",
+  "version": "6.0.4 版（108 年 6 月）",
+  "local_file": "refs/溫室氣體排放係數管理表6.0.4(修).ods",
+  "sha256": "d6c2862a1711d3164ae600fa6a5e5bd2a35577ca2a0612fd566939629ec18ad2",
+  "warning": "非最新熱值！以下數值係自《溫室氣體排放係數管理表 6.0.4 版（108 年 6 月）》萃取，僅供歷史對照或尚未公告最新熱值之燃料參考。若 114 年度已有公告（如車用汽油、柴油、液化石油氣、天然氣），請優先採用 114 年度公告熱值或實際量測／商品標示熱值。",
+  "notes": [
+    "1.我國燃料熱值係採用2015年8月經濟部能源局出版之能源統計手冊內的能源產品單位熱值表。(本次能源局公告熱值無調整)",
+    "2.該類燃料無我國熱值時，採用IPCC 2006年出版資料。",
+    "3.一般廢棄物熱值係採用中華民國環境統計年報(2018年8月出版)表4-6之我國2017年垃圾濕基低位發熱量。"
+  ],
+  "items": [
+    {
+      "id": "lhv604-r7",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "自產煤",
+      "ipcc_name": "Other Bituminous Coal",
+      "matched_fuels_113": [
+        "其他煙煤"
+      ],
+      "value": 5890.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2012",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 7,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r8",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "原料煤",
+      "ipcc_name": "Other Bituminous Coal",
+      "matched_fuels_113": [
+        "其他煙煤"
+      ],
+      "value": 6800.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 8,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r9",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "燃料煤",
+      "ipcc_name": "Other Bituminous Coal",
+      "matched_fuels_113": [
+        "其他煙煤"
+      ],
+      "value": 6080.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2012",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 9,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r10",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "無煙煤",
+      "ipcc_name": "Anthracite",
+      "matched_fuels_113": [
+        "無煙煤"
+      ],
+      "value": 7100.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 10,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r11",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "焦煤",
+      "ipcc_name": "Coking Coal",
+      "matched_fuels_113": [
+        "煉焦煤"
+      ],
+      "value": 6800.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 11,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r12",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "煙煤",
+      "ipcc_name": "Other Bituminous Coal",
+      "matched_fuels_113": [
+        "其他煙煤"
+      ],
+      "value": 6080.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2012",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 12,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r13",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "亞煙煤(發電)",
+      "ipcc_name": "Sub-Bituminous Coal",
+      "matched_fuels_113": [
+        "亞煙煤"
+      ],
+      "value": 4900.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2012",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 13,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r14",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "亞煙煤(其他)",
+      "ipcc_name": "Sub-Bituminous Coal",
+      "matched_fuels_113": [
+        "亞煙煤"
+      ],
+      "value": 5600.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2012，2013年新增項目",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 14,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r15",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "褐煤",
+      "ipcc_name": "Lignite",
+      "matched_fuels_113": [
+        "褐煤"
+      ],
+      "value": 2844.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 15,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r16",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "油頁岩",
+      "ipcc_name": "Oil Shale and Tar Sands",
+      "matched_fuels_113": [
+        "油頁岩/焦油砂"
+      ],
+      "value": 2127.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 16,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r17",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "泥煤",
+      "ipcc_name": "Peat",
+      "matched_fuels_113": [
+        "泥煤"
+      ],
+      "value": 2333.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 17,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r18",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "煤球",
+      "ipcc_name": "Patent Fuel",
+      "matched_fuels_113": [
+        "煤球"
+      ],
+      "value": 3800.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "2000",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 18,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r19",
+      "emission_form": "固定源",
+      "category": "煤",
+      "fuel_zh": "焦炭",
+      "ipcc_name": "Coke Oven Coke and Lignite Coke",
+      "matched_fuels_113": [
+        "焦炭"
+      ],
+      "value": 7000.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 19,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r20",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "石油焦",
+      "ipcc_name": "Petroleum Coke",
+      "matched_fuels_113": [
+        "石油焦"
+      ],
+      "value": 8200.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 20,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r21",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "航空汽油",
+      "ipcc_name": "Aviation Gasoline (Jet Gasoline)",
+      "matched_fuels_113": [
+        "航空汽油",
+        "航空燃油-汽油型"
+      ],
+      "value": 7500.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 21,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r22",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "航空燃油",
+      "ipcc_name": "Jet Kerosene",
+      "matched_fuels_113": [
+        "航空燃油-煤油型"
+      ],
+      "value": 8000.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 22,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r23",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "原油",
+      "ipcc_name": "Crude Oil",
+      "matched_fuels_113": [
+        "原油"
+      ],
+      "value": 9000.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 23,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r24",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "奧里油",
+      "ipcc_name": "Orimulsion",
+      "matched_fuels_113": [
+        "奧里油"
+      ],
+      "value": 6573.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 24,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r25",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "天然氣凝結油",
+      "ipcc_name": "Natural Gas Liquids (NGLs)",
+      "matched_fuels_113": [
+        "液化天然氣"
+      ],
+      "value": 10564.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 25,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r26",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "煤油",
+      "ipcc_name": "Other Kerosene",
+      "matched_fuels_113": [
+        "其他煤油"
+      ],
+      "value": 8500.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "2004",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 26,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r27",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "頁岩油",
+      "ipcc_name": "Shale Oil",
+      "matched_fuels_113": [
+        "頁岩油"
+      ],
+      "value": 9106.0,
+      "unit": "kcal/kg",
+      "unit_raw": "Kcal/Kg",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 27,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r28",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "柴油",
+      "ipcc_name": "Gas/Diesel Oil",
+      "matched_fuels_113": [
+        "柴油"
+      ],
+      "value": 8400.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 28,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r29",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "車用汽油",
+      "ipcc_name": "Motor Gasoline",
+      "matched_fuels_113": [
+        "車用汽油"
+      ],
+      "value": 7800.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 29,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r30",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "蒸餘油(燃料油)",
+      "ipcc_name": "Residual Fuel Oil",
+      "matched_fuels_113": [
+        "燃料油"
+      ],
+      "value": 9600.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 30,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r31",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "液化石油氣",
+      "ipcc_name": "Liquefied Petroleum Gases (LPG)",
+      "matched_fuels_113": [
+        "液化石油氣"
+      ],
+      "value": 6635.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 31,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r32",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "石油腦",
+      "ipcc_name": "Naphtha",
+      "matched_fuels_113": [
+        "石油腦"
+      ],
+      "value": 7800.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 32,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r33",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "柏油",
+      "ipcc_name": "Bitumen",
+      "matched_fuels_113": [
+        "瀝青"
+      ],
+      "value": 10000.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 33,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r34",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "潤滑油",
+      "ipcc_name": "Lubricants",
+      "matched_fuels_113": [
+        "潤滑油"
+      ],
+      "value": 9600.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 34,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r35",
+      "emission_form": "固定源",
+      "category": "燃料油",
+      "fuel_zh": "其他油品",
+      "ipcc_name": "Other Petroleum Products",
+      "matched_fuels_113": [
+        "其他石油產品"
+      ],
+      "value": 9000.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 35,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r36",
+      "emission_form": "固定源",
+      "category": "燃料氣",
+      "fuel_zh": "乙烷",
+      "ipcc_name": "Ethane",
+      "matched_fuels_113": [
+        "乙烷"
+      ],
+      "value": 11090.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註2",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 36,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r37",
+      "emission_form": "固定源",
+      "category": "燃料氣",
+      "fuel_zh": "天然氣",
+      "ipcc_name": "Natural Gas",
+      "matched_fuels_113": [
+        "天然氣"
+      ],
+      "value": 8000.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 37,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r38",
+      "emission_form": "固定源",
+      "category": "燃料氣",
+      "fuel_zh": "煉油氣",
+      "ipcc_name": "Refinery Gas",
+      "matched_fuels_113": [
+        "煉油氣"
+      ],
+      "value": 9000.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註1",
+      "updated_year": "1993",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 38,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r39",
+      "emission_form": "固定源",
+      "category": "燃料氣",
+      "fuel_zh": "焦爐氣",
+      "ipcc_name": "Coke Oven Gas",
+      "matched_fuels_113": [
+        "焦爐氣"
+      ],
+      "value": 4200.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 39,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r40",
+      "emission_form": "固定源",
+      "category": "燃料氣",
+      "fuel_zh": "高爐氣",
+      "ipcc_name": "Blast Furnace Gas",
+      "matched_fuels_113": [
+        "高爐氣"
+      ],
+      "value": 777.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註1",
+      "updated_year": "2006",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 40,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r41",
+      "emission_form": "固定源",
+      "category": "其他燃料",
+      "fuel_zh": "一般廢棄物",
+      "ipcc_name": "Municipal Wastes",
+      "matched_fuels_113": [
+        "都市廢棄物 - 非生質部分"
+      ],
+      "value": 2029.61,
+      "unit": "kcal/kg",
+      "unit_raw": "kcal/kg",
+      "source_note_ref": "註3",
+      "updated_year": "2018 (引用2017年熱值)",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 41,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r54",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "航空汽油",
+      "ipcc_name": "Aviation Gasoline (Jet Gasoline)",
+      "matched_fuels_113": [
+        "航空汽油"
+      ],
+      "value": 7500.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 54,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r55",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "航空燃油",
+      "ipcc_name": "Jet Kerosene",
+      "matched_fuels_113": [
+        "航空燃油"
+      ],
+      "value": 8000.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 55,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r56",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "車用汽油",
+      "ipcc_name": "Motor Gasoline",
+      "matched_fuels_113": [
+        "車用汽油"
+      ],
+      "value": 7800.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 56,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r57",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "柴油",
+      "ipcc_name": "Gas/Diesel Oil",
+      "matched_fuels_113": [
+        "柴油"
+      ],
+      "value": 8400.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 57,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r58",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "煤油",
+      "ipcc_name": "Kerosene",
+      "matched_fuels_113": [
+        "煤油"
+      ],
+      "value": 8500.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 58,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r59",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "潤滑油",
+      "ipcc_name": "Lubricants",
+      "matched_fuels_113": [
+        "潤滑油"
+      ],
+      "value": 9600.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 59,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r60",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "液化石油氣",
+      "ipcc_name": "Liquefied Petroleum Gases (LPG)",
+      "matched_fuels_113": [
+        "液化石油氣"
+      ],
+      "value": 6635.0,
+      "unit": "kcal/L",
+      "unit_raw": "Kcal/L",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 60,
+      "citation_id": "C-EPA-604"
+    },
+    {
+      "id": "lhv604-r61",
+      "emission_form": "移動源",
+      "category": "燃料油",
+      "fuel_zh": "液化天然氣",
+      "ipcc_name": "Liquefied Natural Gas (LNG)",
+      "matched_fuels_113": [
+        "液化天然氣"
+      ],
+      "value": 9000.0,
+      "unit": "kcal/m³",
+      "unit_raw": "Kcal/M3",
+      "source_note_ref": "註1",
+      "updated_year": "",
+      "is_legacy": true,
+      "source_sheet": "1_固定源與移動源(燃料)CO2排放係數",
+      "source_row": 61,
+      "citation_id": "C-EPA-604"
+    }
+  ]
+}
